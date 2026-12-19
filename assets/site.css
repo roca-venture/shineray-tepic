@@ -88,7 +88,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .hdr-nav{border-top:1px solid var(--line-2);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .hdr-nav::-webkit-scrollbar{display:none}
 .nav-row{display:flex;gap:var(--s5);align-items:center;height:50px;white-space:nowrap;font-size:14.5px;font-weight:600}
-.nav-row a{color:var(--ink-2);position:relative;transition:color .2s}
+.nav-row a{color:var(--ink-2);position:relative;transition:color .2s;display:inline-flex;align-items:center;min-height:44px}
 .nav-row a:hover,.nav-row a[aria-current]{color:var(--ink);text-decoration:none}
 .nav-row a[aria-current]{box-shadow:inset 0 -2px 0 var(--red)}
 .nav-sep{width:1px;height:18px;background:var(--line);flex:none}
@@ -175,41 +175,30 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  .hero-car .stage-veh .hv.is-prev,
  .hero-car .stage-veh .hv.is-next{opacity:0;pointer-events:none}
 }
-/* indicadores: cuántos vehículos hay y en cuál vas. Sin texto, sin cajas:
-   el activo se alarga y se pinta de rojo, los demás son puntos neutros */
-.hero-dots{display:flex;justify-content:center;align-items:center;gap:9px;
- margin-top:clamp(18px,2.6vw,30px)}
-.hero-dot{width:7px;height:7px;padding:0;border:0;border-radius:99px;
- background:var(--line);cursor:pointer;-webkit-appearance:none;appearance:none;
- transition:width .4s var(--ease),background .3s var(--ease)}
-.hero-dot:hover{background:var(--ink-3)}
-.hero-dot.on{width:26px;background:var(--red)}
-.hero-dot.on:hover{background:var(--red-d)}
-@media(prefers-reduced-motion:reduce){.hero-dot{transition:none}}
-
-.hero-tabs{display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap;
- margin-top:clamp(20px,3vw,32px)}
-.hero-tab{display:flex;flex-direction:column;align-items:center;gap:1px;
- background:transparent;border:1px solid transparent;border-radius:var(--r-md);
- padding:9px 16px;cursor:pointer;font:inherit;color:var(--ink-2);
- transition:background .25s,border-color .25s,color .25s}
-.hero-tab b{font-size:15px;letter-spacing:-.03em;color:var(--ink-2);transition:color .25s}
-.hero-tab span{font-size:11px;letter-spacing:.04em}
-.hero-tab:hover{background:rgba(23,22,26,.04)}
-.hero-tab.on{background:var(--paper);border-color:var(--line);box-shadow:var(--sh-2)}
-.hero-tab.on b{color:var(--ink)}
-.hero-tab.on span{color:var(--ink-2)}
-@media(max-width:560px){
- .hero-tabs{gap:var(--s1)}
- .hero-tab{padding:7px 11px}
- .hero-tab span{display:none}
-}
+/* regla de modelos bajo el carrusel, como la de un configurador: el nombre y el
+   precio de cada vehículo sobre una línea fina; el elegido se marca en rojo encima.
+   Antes eran cinco puntos de 7 px sin texto: no decían qué había detrás. */
+.hero-dots{display:flex;justify-content:center;margin:clamp(14px,2.2vw,26px) auto 0;
+ max-width:640px;border-top:1px solid var(--line)}
+.hero-dot{position:relative;flex:1 1 0;min-width:0;min-height:52px;padding:10px 4px 6px;border:0;background:none;
+ cursor:pointer;-webkit-appearance:none;appearance:none;font:inherit;color:var(--ink-3);
+ display:flex;flex-direction:column;align-items:center;gap:1px;transition:color .25s}
+.hero-dot::before{content:"";position:absolute;top:-1px;left:50%;width:1px;height:6px;background:var(--line);
+ transform:translateX(-50%);transition:width .35s var(--ease),height .35s var(--ease),background .25s}
+.hero-dot b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.hero-dot span{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hero-dot:hover{color:var(--ink-2)}
+.hero-dot.on{color:var(--ink)}
+.hero-dot.on::before{width:44px;height:2px;background:var(--red)}
+.hero-dot:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:var(--r-sm)}
+@media(max-width:420px){.hero-dot span{font-size:12px;letter-spacing:0}.hero-dot b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.hero-dot,.hero-dot::before{transition:none}}
 @media(prefers-reduced-motion:reduce){.hero-car .hv{transition:none}}
 
 /* microetiqueta */
 /* Dos tonos: lo que va antes del «·» en rojo, el resto en gris.
    La marca o la afirmación pesan; el lugar o la categoría acompañan. */
-.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
  display:inline-flex;align-items:baseline;gap:.55em;flex-wrap:wrap;justify-content:center}
 .eyebrow span{color:var(--ink-2)}
 .sec-dark .eyebrow span,.sec-red .eyebrow span{color:rgba(255,255,255,.62)}
@@ -251,6 +240,22 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* el lienzo dibuja los cuadros ya decodificados: cambiar de cuadro no vuelve
    a decodificar nada, que era lo que trababa el giro con el ratón */
 .spin-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* ángulos con nombre y regla de grados, como los botones de cámara de un configurador */
+.spin-ui{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:clamp(10px,2vw,18px)}
+.spin-ui[hidden]{display:none}
+.spin-views{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.spin-v{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;
+ background:var(--paper);color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;
+ cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.spin-v:hover{color:var(--ink);border-color:var(--ink-3)}
+.spin-v[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.spin-v:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.spin-rule{position:relative;width:min(360px,72%);height:9px;
+ background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%) bottom/100% 5px no-repeat;
+ border-bottom:1px solid var(--line)}
+.spin-rule i{position:absolute;bottom:-1px;left:0;width:2px;height:9px;margin-left:-1px;background:var(--red);
+ transition:left .08s linear}
+@media(prefers-reduced-motion:reduce){.spin-rule i{transition:none}}
 .spin.is-ready .spin-img{visibility:hidden}
 .spin-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
  background:rgba(23,22,26,.88);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:var(--r-pill);
@@ -361,13 +366,14 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* ficha técnica */
 .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:clamp(24px,3vw,44px)}
 .spec{width:100%;border-collapse:collapse;font-size:15px}
-.spec caption{text-align:left;font-weight:800;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+.spec caption{text-align:left;font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
  color:var(--red);padding-bottom:var(--s3)}
 .spec th,.spec td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
 .spec th{font-weight:400;color:var(--ink-2);width:52%;padding-right:var(--s3)}
 .spec td{font-weight:600;font-variant-numeric:tabular-nums}
-.lnk-pdf{font-weight:600;border-bottom:1px solid currentColor;transition:opacity .2s}
-.lnk-pdf:hover{text-decoration:none;opacity:.7}
+.lnk-pdf{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;
+ display:inline-flex;align-items:center;min-height:44px;transition:opacity .2s}
+.lnk-pdf:hover{opacity:.7}
 .lnk-inv{color:#fff;display:inline-block;margin-top:var(--s3)}
 
 /* calculadora */
@@ -384,11 +390,11 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .calc-res{background:var(--ink);color:#fff;border-radius:var(--r-md);padding:clamp(22px,2.6vw,30px);
  display:flex;flex-direction:column;gap:var(--s2);box-shadow:var(--sh-3);
  background-image:radial-gradient(ellipse at 100% 0%, rgba(243,39,53,.20), transparent 60%)}
-.calc-k{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#8E8B95;font-weight:800}
+.calc-k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8E8B95;font-weight:800}
 .calc-v{font-size:clamp(38px,4.4vw,50px);font-weight:800;letter-spacing:-.045em;
  font-variant-numeric:tabular-nums;line-height:1}
 .calc-sub{font-size:13.5px;color:#A5A2AC;margin-bottom:var(--s3)}
-.calc-fine{font-size:11.5px;color:#807D87;line-height:1.55;margin-top:var(--s3)}
+.calc-fine{font-size:12px;color:#807D87;line-height:1.55;margin-top:var(--s3)}
 .calc-warn{font-size:14px;color:var(--ink-2)}
 
 /* garantía */
@@ -424,10 +430,10 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .mcard:hover{background:#EFEDEA;color:var(--ink);text-decoration:none;transform:translateY(-2px)}
 .mcard img{width:100%;margin-bottom:var(--s1)}
 .mcard b{font-size:17px;letter-spacing:-.03em}
-.mcard span{font-size:11.5px;color:var(--ink-2)}
+.mcard span{font-size:12px;color:var(--ink-2)}
 .mcard em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;
  margin-top:var(--s2);letter-spacing:-.02em}
-.mcard-go{margin-top:var(--s2);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+.mcard-go{margin-top:var(--s2);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
  color:var(--red)!important;text-decoration:none}
 .mega-links{display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--line);padding-left:var(--s6)}
 .mega-links a{color:var(--ink);font-size:14.5px;padding:9px 0;transition:color .2s,padding-left .2s var(--ease)}
@@ -457,7 +463,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* sucursal */
 .suc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(24px,3vw,40px);
  margin-top:var(--s6)}
-.suc-blk h2{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+.suc-blk h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
  margin-bottom:var(--s3)}
 .suc-line{display:flex;flex-direction:column;gap:2px;padding:var(--s3) 0;border-bottom:1px solid var(--line);
  font-weight:600}
@@ -465,7 +471,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .suc-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s5);
  margin:var(--s5) 0 var(--s6)}
 .suc-card > div{display:flex;flex-direction:column;gap:var(--s1);font-weight:600}
-.suc-k{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#8E8B95;font-weight:800}
+.suc-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8E8B95;font-weight:800}
 
 /* formulario */
 .form{display:flex;flex-direction:column;gap:var(--s5);margin-top:var(--s6);background:var(--paper);
@@ -526,11 +532,13 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  font-variant-numeric:tabular-nums;transition:color .2s}
 .cmp-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
  background:var(--line);border-radius:2px}
-.cmp-bar i{position:absolute;left:0;bottom:0;height:2px;width:var(--w);z-index:1;
- background:var(--ink-3);border-radius:2px}
+/* la proporción va como <rect width="NN"> dentro de un SVG de 100 de ancho: es un
+   atributo, no un style="…", así que no obliga a abrir 'unsafe-inline' en la CSP */
+.cmp-bar svg{position:absolute;left:0;bottom:0;width:100%;height:2px;z-index:1;display:block;overflow:visible}
+.cmp-bar rect{fill:var(--ink-3)}
 /* el que encabeza la fila: cifra en negro y regla en rojo */
 .cmp-bar.is-top b{color:var(--ink);font-weight:800}
-.cmp-bar.is-top i{background:var(--red)}
+.cmp-bar.is-top rect{fill:var(--red)}
 .cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
  border-radius:var(--r-lg);background:var(--paper);box-shadow:var(--sh-1)}
 /* table-layout:fixed reparte el sobrante en partes iguales entre las columnas
@@ -570,7 +578,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  background-image:radial-gradient(ellipse at 90% 0%, rgba(243,39,53,.10), transparent 55%)}
 .ftr-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:var(--s6);
  padding-top:clamp(44px,5vw,68px);padding-bottom:var(--s6)}
-.ftr h3{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:var(--s3)}
+.ftr h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:var(--s3)}
 .ftr a{display:block;color:#A5A2AC;padding:4px 0;transition:color .2s}
 .ftr a:hover{color:#fff}
 .ftr img{width:200px}
@@ -580,7 +588,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .ftr-ibs img{width:30px;height:auto;opacity:.9}
 .ftr-ibs a{display:inline;color:#fff;text-decoration:underline}
 .ftr-bot{display:flex;flex-direction:column;gap:var(--s3);border-top:1px solid rgba(255,255,255,.12);
- padding-top:var(--s5);padding-bottom:var(--s6);font-size:11.5px;color:#7C7986;line-height:1.65}
+ padding-top:var(--s5);padding-bottom:var(--s6);font-size:12px;color:#7C7986;line-height:1.65}
 
 /* botón flotante de WhatsApp */
 .fab{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:var(--s2);
@@ -604,8 +612,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  .kpis-full .kpi b{font-size:30px}
  .ftr-grid{grid-template-columns:1fr 1fr}
  .brand img{width:158px}
- .brand-city{font-size:10.5px;padding-left:9px}
- .hdr-act .btn{height:42px;padding:0 16px;font-size:14px}
+ .brand-city{font-size:12px;padding-left:9px}
+ .hdr-act .btn{height:44px;padding:0 16px;font-size:14px}
  .sec{padding:var(--s7) 0}
  .calc-v{font-size:36px}
  .swm-row > div:last-child{order:-1}
@@ -701,6 +709,46 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  .reveal .spotlights>*,.reveal .gar-grid>*,.reveal .suc-grid>*{
   opacity:1;transform:none;transition:none;transition-delay:0s!important}
 }
+
+/* ───────────── mínimos de lectura y de dedo ─────────────
+   Texto: nada por debajo de 12 px. Toque: 44 px de alto en lo que se pulsa.
+   En pantallas táctiles o angostas, los enlaces de lista (pie, mapa, marca) crecen
+   hacia adentro con relleno; en escritorio con ratón conservan su ritmo apretado. */
+.cmp-chip{min-height:44px}
+.spin-hint{min-height:44px}
+@media(max-width:860px),(pointer:coarse){
+ .ftr a{padding:11px 0}
+ .ftr-ibs a{padding:4px 0}   /* van dentro de una frase: crecerlos la partiría */
+ .ftr-p{padding:11px 0}
+ .brand{min-height:44px}
+ .suc-line a{display:inline-flex;align-items:center;min-height:44px}
+}
+
+/* ───────────── comparador: compartir ───────────── */
+.cmp-share{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.cmp-share [hidden]{display:none}
+
+/* ───────────── ¿cabe? ───────────── */
+.cabe-form{display:flex;flex-wrap:wrap;gap:var(--s4);margin:var(--s5) 0}
+.cabe-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.cabe-in{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);
+ padding:0 12px;min-height:48px;width:150px}
+.cabe-in:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(23,22,26,.08)}
+.cabe-in input{border:0;outline:0;background:none;font:inherit;font-size:17px;font-weight:700;width:100%;
+ color:var(--ink);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.cabe-in input::-webkit-outer-spin-button,.cabe-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cabe-in em{font-style:normal;color:var(--ink-3);font-size:14px}
+.cabe-t{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.cabe-t th,.cabe-t td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);text-align:left}
+.cabe-t thead th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:800}
+.cabe-t tbody th a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.cabe-t tr:last-child>*{border-bottom:0}
+.cabe-js{visibility:hidden}
+.js .cabe-js{visibility:visible}
+.cabe-v{font-weight:700;min-width:170px}
+.cabe-v.ok{color:#1B7F4B}
+.cabe-v.justo{color:#A15C00}
+.cabe-v.no{color:var(--red)}
 
 
 /* Ajustes hechos desde el editor visual.

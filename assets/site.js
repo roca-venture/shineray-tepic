@@ -160,6 +160,20 @@
   var n=+el.dataset.frames, base=el.dataset.src,
       img=el.querySelector(".spin-img"), hint=el.querySelector(".spin-hint");
   if(!n || !img) return;
+  // media vuelta (X30): se detiene en los extremos en vez de saltar de un costado al otro
+  var arco=el.dataset.arco==="1";
+  // en teléfono, el juego de 800 px: un tercio de los bytes y se ve igual de nítido
+  if(el.clientWidth*(window.devicePixelRatio||1) <= 1000) base+="m/";
+  // con ahorro de datos o red 2G no se baja nada hasta que la persona lo pida
+  var con=navigator.connection||{};
+  var lento=!!(con.saveData || /(^|-)2g$/.test(con.effectiveType||""));
+  var ui=el.nextElementSibling && el.nextElementSibling.classList.contains("spin-ui") ? el.nextElementSibling : null,
+      marca=ui && ui.querySelector(".spin-rule i"), vistas=ui ? ui.querySelectorAll(".spin-v") : [], viaje=null;
+  function norm(k){ return arco ? Math.max(0,Math.min(n-1,k)) : ((k%n)+n)%n; }
+  function marcar(){
+   if(marca) marca.style.left=(arco ? i/(n-1) : i/n)*100+"%";
+   for(var v=0;v<vistas.length;v++) vistas[v].setAttribute("aria-pressed", +vistas[v].dataset.k===i ? "true" : "false");
+  }
 
   var cache=new Array(n), pedido=false, cv=null, ctx=null,
       i=+(el.dataset.start||0), acc=0, vel=0, glide=null,
@@ -173,6 +187,7 @@
    el.appendChild(cv);
   }
   function dibujar(){
+   marcar();
    var im=cache[i];
    if(!im || !im.complete || !im.naturalWidth) return;       // aún no llega: se queda el cuadro anterior
    if(!cv) lienzo(im.naturalWidth, im.naturalHeight);
@@ -204,7 +219,17 @@
    else if(document.readyState==="complete") ocioso(resto);
    else window.addEventListener("load",function(){ ocioso(resto); },{once:true});
   }
-  function ir(k){ i=((k%n)+n)%n; dibujar(); }
+  function ir(k){ i=norm(k); dibujar(); }
+  // ir a un ángulo con nombre: gira cuadro por cuadro por el camino corto
+  function viajar(k){
+   cargar(true);
+   if(viaje){ clearInterval(viaje); viaje=null; }
+   var d=arco ? k-i : ((k-i)%n+n)%n;
+   if(!arco && d>n/2) d-=n;
+   if(reduce || !d){ ir(k); return; }
+   var s=d>0?1:-1;
+   viaje=setInterval(function(){ ir(i+s); d-=s; if(!d){ clearInterval(viaje); viaje=null; } },38);
+  }
 
   // una vuelta completa ≈ 520 px de arrastre
   function paso(){ return Math.max(4, Math.min(520, Math.max(260, el.clientWidth*0.5))/n); }
@@ -215,7 +240,11 @@
    pintando=null;
    var p=paso(), cambio=false;
    acc+=dxPend; dxPend=0;
-   while(Math.abs(acc)>=p){ i=((i+(acc>0?-1:1))%n+n)%n; acc+= acc>0?-p:p; cambio=true; }
+   while(Math.abs(acc)>=p){
+    var nx=i+(acc>0?-1:1);
+    if(arco && (nx<0 || nx>=n)){ acc=0; vel=0; break; }   // tope: no hay más cuadros de ese lado
+    i=norm(nx); acc+= acc>0?-p:p; cambio=true;
+   }
    if(cambio) dibujar();
   }
   function encolar(dx){
@@ -228,6 +257,7 @@
    e.preventDefault();
    cargar(true);
    if(glide){ cancelAnimationFrame(glide); glide=null; }
+   if(viaje){ clearInterval(viaje); viaje=null; }
    arrastra=true; xPrev=e.clientX; vel=0; acc=0; dxPend=0;
    el.classList.add("is-drag");
    try{ el.setPointerCapture(e.pointerId); }catch(_){}
@@ -254,7 +284,7 @@
    el.addEventListener("pointermove",mueve);
    el.addEventListener("pointerup",suelta);
    el.addEventListener("pointercancel",suelta);
-   el.addEventListener("pointerenter",function(){ cargar(true); });   // en escritorio ya está listo antes de arrastrar
+   el.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse") cargar(true); });   // en escritorio ya está listo antes de arrastrar
   } else {
    el.addEventListener("mousedown",function(e){ abajo(e); });
    window.addEventListener("mousemove",function(e){ mueve(e); });
@@ -273,9 +303,17 @@
   });
 
   if(hint) hint.addEventListener("click",function(){
+   if(arco){ viajar(i < n/2 ? n-1 : 0); return; }        // recorre la media vuelta hasta el otro extremo
    cargar(true);
    var k=0, t=setInterval(function(){ ir(i+1); if(++k>=n) clearInterval(t); },55);
   });
+  if(ui){
+   ui.hidden=false;
+   for(var v=0;v<vistas.length;v++)(function(b){
+    b.addEventListener("click",function(){ viajar(+b.dataset.k); });
+   })(vistas[v]);
+   marcar();
+  }
 
   // al entrar en pantalla: precarga siempre, y da un empujoncito para que se
   // note que la unidad se puede arrastrar
@@ -283,7 +321,9 @@
    var io=new IntersectionObserver(function(ent){
     ent.forEach(function(x){
      if(!x.isIntersecting) return;
-     io.unobserve(el); cargar();
+     io.unobserve(el);
+     if(lento) return;
+     cargar();
      if(reduce) return;
      var guino=function(reintento){
       var listo=cache[(i+3)%n] && cache[(i+3)%n].complete;
@@ -295,7 +335,7 @@
     });
    },{threshold:.4});
    io.observe(el);
-  } else { cargar(); }
+  } else if(!lento){ cargar(); }
  });
 
  // ── calculadora
@@ -440,12 +480,80 @@
    // así solo se desplaza cuando de verdad no cabe
    tabla.style.setProperty("--cols", vivos);
   }
-  apply();
+  // la selección vive en la URL (?modelos=t30,t50): un asesor puede mandar
+  // a su cliente justo la comparación que armaron juntos
+  var share=document.querySelector("[data-cmp-share]"), copy=document.querySelector("[data-cmp-copy]");
+  var pedidos=(new URLSearchParams(location.search).get("modelos")||"").split(",").filter(function(x){
+   return Array.prototype.some.call(chips,function(c){ return c.dataset.cmpToggle===x; });
+  });
+  if(pedidos.length>=2) chips.forEach(function(c){ c.checked=pedidos.indexOf(c.dataset.cmpToggle)>-1; });
+  function enlace(){
+   var on=Array.prototype.filter.call(chips,function(x){return x.checked;}).map(function(x){return x.dataset.cmpToggle;});
+   var u=new URL(location.href);
+   u.searchParams.delete("modelos");
+   var q=u.searchParams.toString();
+   // las comas van tal cual: el enlace se lee mejor en un mensaje (?modelos=t30,t50)
+   if(on.length<chips.length) q=(q?q+"&":"")+"modelos="+on.join(",");
+   u.search=q?"?"+q:"";
+   u.hash="comparador";
+   return u;
+  }
+  function recuerda(){
+   var u=enlace();
+   if(window.history && history.replaceState) history.replaceState(null,"",u.pathname+u.search+location.hash);
+   if(share) share.href="https://wa.me/?text="+encodeURIComponent("Comparación Shineray Tepic: "+u.href);
+  }
+  apply(); recuerda();
   chips.forEach(function(c){ c.addEventListener("change",function(){
    var checked=Array.prototype.filter.call(chips,function(x){return x.checked;});
    if(checked.length<2){ c.checked=true; return; } // siempre queda algo que comparar
-   apply();
+   apply(); recuerda();
   }); });
+  if(copy && navigator.clipboard){
+   copy.hidden=false;
+   copy.addEventListener("click",function(){
+    navigator.clipboard.writeText(enlace().href).then(function(){
+     copy.textContent="Enlace copiado";
+     setTimeout(function(){ copy.textContent="Copiar enlace"; },2200);
+    });
+   });
+  }
+ })();
+
+ // ── ¿cabe? compara el hueco que escribe la persona con las medidas de ficha
+ (function(){
+  var sec=document.getElementById("cabe"); if(!sec) return;
+  document.documentElement.classList.add("js");
+  var form=sec.querySelector("form"), filas=sec.querySelectorAll("[data-mm]");
+  var NOM={l:"fondo",w:"ancho",h:"alto"};
+  // por debajo de esto se marca «Justo»: el ancho de ficha no trae espejos, por eso pide más
+  var HOLGURA={w:300,h:100,l:100};
+  function cm(x){ return Math.round(Math.abs(x)/10)+" cm"; }
+  function calc(){
+   var lim={};
+   ["l","w","h"].forEach(function(k){
+    var v=parseFloat(String(form.elements[k].value).replace(",","."));
+    if(v>0) lim[k]=v*1000;
+   });
+   filas.forEach(function(tr){
+    var mm=tr.dataset.mm.split(",").map(Number), med={l:mm[0],w:mm[1],h:mm[2]}, faltan=[], peor=null;
+    Object.keys(lim).forEach(function(k){
+     var d=lim[k]-med[k];
+     if(d<0) faltan.push(cm(d)+" de "+NOM[k]);
+     // lo que cuenta es lo que sobra en proporción a la holgura que pide cada medida
+     var r=d/HOLGURA[k];
+     if(peor===null || r<peor.r) peor={k:k,d:d,r:r};
+    });
+    var td=tr.querySelector(".cabe-v");
+    td.className="cabe-v";
+    if(!peor){ td.textContent=""; return; }
+    if(faltan.length){ td.classList.add("no"); td.textContent="No pasa: le faltan "+faltan.join(" y "); }
+    else if(peor.d<HOLGURA[peor.k]){ td.classList.add("justo"); td.textContent="Justo: sobran "+cm(peor.d)+" de "+NOM[peor.k]; }
+    else { td.classList.add("ok"); td.textContent="Cabe: sobran "+cm(peor.d)+" de "+NOM[peor.k]; }
+   });
+  }
+  form.addEventListener("input",calc);
+  form.addEventListener("submit",function(e){ e.preventDefault(); calc(); });
  })();
 
  // ── formulario de cotización → WhatsApp
@@ -456,7 +564,15 @@
    if(!nom||!mod){ alert("Necesitamos tu nombre y el modelo que te interesa."); return; }
    var t="Hola, soy "+nom+". Me interesa el "+mod+"."+(giro?" Muevo: "+giro+".":"")+" Quiero precio, disponibilidad y mensualidad en Tepic.";
    var wa=document.querySelector('[data-ev="wa_cotizar"]');
-   if(wa && wa.href.indexOf("wa.me")>-1){ window.location.href = wa.href.split("?")[0]+"?text="+encodeURIComponent(t); }
+   if(wa && wa.href.indexOf("wa.me")>-1){ mide("cotizar_enviar",{pagina:location.pathname}); window.location.href = wa.href.split("?")[0]+"?text="+encodeURIComponent(t); }
    else { alert("Falta configurar el número de WhatsApp de la sucursal."); }
+ });
+
+ // ── medición: cada botón marcado con data-ev se registra como evento.
+ // Solo hace algo si Google Analytics está encendido (GA4_ID en data.py).
+ function mide(ev, datos){ if(typeof window.gtag==="function") window.gtag("event", ev, datos||{}); }
+ document.addEventListener("click",function(e){
+   var a=e.target&&e.target.closest?e.target.closest("[data-ev]"):null;
+   if(a) mide(a.getAttribute("data-ev"),{pagina:location.pathname});
  });
 })();
