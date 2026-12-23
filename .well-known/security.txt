@@ -1,0 +1,4 @@
+Contact: mailto:hola@ibluesky.ai
+Expires: 2027-12-21T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://shineray-tepic.ibluesky.ai/.well-known/security.txt
