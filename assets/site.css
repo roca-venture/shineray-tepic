@@ -792,7 +792,9 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* regla de modelos, con las proporciones de la de REO: nombre de 53 px con espaciado .06em
    (los no elegidos más delgados y en gris cálido), riel de 4 px con topes en los extremos,
    rayitas finas debajo, cursor crema de 70 × 20 y precio de 13 px a 34 px del nombre */
-.hx-ruler{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(900px,100%)}
+/* z-index: el lienzo del vehículo sube hasta la mitad de la regla y le quitaba los clics al riel y a los precios */
+.hx-ruler{position:relative;z-index:4;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(900px,100%);
+ touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hx-ruler::before{content:"";position:absolute;left:-10px;right:-10px;bottom:29px;height:12px;pointer-events:none;
  background:linear-gradient(rgba(244,241,234,.45),rgba(244,241,234,.45)) left center/2px 12px no-repeat,
   linear-gradient(rgba(244,241,234,.45),rgba(244,241,234,.45)) right center/2px 12px no-repeat,
@@ -809,11 +811,17 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 @media(max-width:420px){.hx-tab span{font-size:12px;font-weight:400;letter-spacing:0}.hx-tab span i{display:none}.hx-tab b{letter-spacing:.02em}}
 .hx-tab.on{color:#F4F1EA}
 .hx-tab.on b{font-weight:800}
-.hx-tab.on::after{content:"";position:absolute;left:50%;bottom:25px;width:min(70px,92%);height:20px;transform:translateX(-50%);
- border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.35);
+/* el cursor se arrastra (ratón o dedo) y al soltarlo se acomoda en el modelo más cercano;
+   ::before le da 44 px de alto para el dedo */
+.hx-cur{position:absolute;z-index:2;left:50%;bottom:25px;width:min(70px,92%/var(--n,5));height:20px;transform:translateX(-50%);
+ cursor:grab;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.35);
  background:linear-gradient(var(--red),var(--red)) center/2px 14px no-repeat,
   repeating-linear-gradient(90deg,rgba(11,11,12,.5) 0 1px,transparent 1px 4px) center/calc(100% - 18px) 12px no-repeat,
   #F4F1EA}
+.hx-cur::before{content:"";position:absolute;left:-6px;right:-6px;top:-12px;bottom:-12px}
+.hx-ruler.is-arrastre,.hx-ruler.is-arrastre *{cursor:grabbing}
+.hx-cur.is-lista{transition:left .28s cubic-bezier(.2,.7,.2,1)}
+.hx-ruler.is-arrastre .hx-cur{transition:none}
 .hx-tab:hover{color:#C9C2B6}
 .hx-tab.on:hover{color:#F4F1EA}
 .hx-tab:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
@@ -920,7 +928,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
  .hx-cta{justify-content:center;width:100%}
  .hx-cta .btn{flex:1 1 100%}
 }
-@media(prefers-reduced-motion:reduce){.hs,.hx-tab{transition:none}}
+@media(prefers-reduced-motion:reduce){.hs,.hx-tab,.hx-cur.is-lista{transition:none}}
 
 /* ═════════════ la línea: una tarjeta por modelo ═════════════ */
 /* cinco en fila en escritorio; en tableta, dos y dos, y el último ocupa la fila entera

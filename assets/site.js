@@ -382,6 +382,7 @@
   var tipo=q("[data-hx-k]"), frase=q("[data-hx-h]"),
       precio=q("[data-hx-p]"), wa=q("[data-hx-wa]"), cod=q("[data-hx-w]"), ficha=q("[data-hx-u]");
   var i=+hx.dataset.inicio||0;
+  var regla=q(".hx-ruler"), cursor=q(".hx-cur");
 
   function flecha(b, k, txt){
    var d=datos[k];
@@ -392,7 +393,8 @@
 
   // la regla no da la vuelta, como la de REO: del primer modelo no se puede ir más a la
   // izquierda ni del último más a la derecha (sin flecha y sin vecino de ese lado)
-  function ir(k, foco){
+  // «pasando»: el cursor de la regla va de camino; las fotos del 360 se piden hasta que se suelta
+  function ir(k, foco, pasando){
    i=Math.max(0,Math.min(n-1,k));
    var ant=i-1, sig=i+1;
    for(var j=0;j<slides.length;j++){
@@ -425,14 +427,14 @@
     if(!flechas[f].hidden) flecha(flechas[f], otro, dir<0 ? "Anterior" : "Siguiente");
    }
    var cur=slides[i] && slides[i].querySelector(".spin");
-   if(cur) cur.dispatchEvent(new CustomEvent("spin:activar"));
+   if(cur && !pasando) cur.dispatchEvent(new CustomEvent("spin:activar"));
+   if(cursor && !pasando) cursor.style.left=((i+.5)/n*100)+"%";
   }
 
   for(var t=0;t<tabs.length;t++)(function(t){
    tabs[t].addEventListener("click",function(){ ir(t); });
   })(t);
   // regla como lista de pestañas: las flechas del teclado pasan de una a otra
-  var regla=q(".hx-ruler");
   if(regla) regla.addEventListener("keydown",function(e){
    var m={ArrowLeft:-1,ArrowRight:1}[e.key];
    if(e.key==="Home"){ e.preventDefault(); ir(0,true); return; }
@@ -440,6 +442,52 @@
    if(!m) return;
    e.preventDefault(); ir(i+m,true);
   });
+  // arrastrar la regla: tomando el cursor, o desde cualquier otro punto (el cursor va al dedo).
+  // Mover el dedo hacia arriba o abajo sigue bajando la página (touch-action:pan-y).
+  if(regla && cursor && window.PointerEvent)(function(){
+   var id=null, x0=0, dx=0, activo=false, hubo=false, toque=null;
+   function caja(){ return regla.getBoundingClientRect(); }
+   regla.addEventListener("pointerdown",function(e){
+    if(id!==null || e.button>0) return;
+    var r=caja(), c=r.left+(i+.5)/n*r.width;
+    id=e.pointerId; x0=e.clientX; activo=false; hubo=false;
+    toque=e.target.closest ? e.target.closest(".hx-tab") : null;
+    dx=cursor.contains(e.target) ? e.clientX-c : 0;
+   });
+   // en la ventana, no en la regla: con ratón, el primer movimiento puede salirse de ella
+   window.addEventListener("pointermove",function(e){
+    if(e.pointerId!==id) return;
+    if(!activo){
+     if(Math.abs(e.clientX-x0)<4) return;
+     activo=hubo=true; regla.classList.add("is-arrastre");
+     try{ regla.setPointerCapture(id); }catch(_){}
+    }
+    var r=caja(), col=r.width/n;
+    var x=Math.max(col/2,Math.min(r.width-col/2,e.clientX-dx-r.left));
+    cursor.style.left=x+"px";
+    var k=Math.max(0,Math.min(n-1,Math.floor(x/col)));
+    if(k!==i) ir(k,false,true);
+   });
+   function soltar(e){
+    if(e.pointerId!==id) return;
+    id=null;
+    if(!activo){
+     // toque sin arrastre: después de un deslizamiento rápido Chrome se come el clic del
+     // siguiente toque, así que se elige aquí (si el clic sí llega, cae en el mismo modelo)
+     if(toque && e.type==="pointerup") for(var t=0;t<tabs.length;t++) if(tabs[t]===toque && t!==i) ir(t);
+     return;
+    }
+    activo=false; regla.classList.remove("is-arrastre");
+    setTimeout(function(){ hubo=false; },80);
+    ir(i);
+   }
+   window.addEventListener("pointerup",soltar);
+   window.addEventListener("pointercancel",soltar);
+   // al soltar, el navegador manda un clic al nombre que quedó debajo: no cuenta como elección
+   regla.addEventListener("click",function(e){
+    if(hubo){ hubo=false; e.stopPropagation(); e.preventDefault(); }
+   },true);
+  })();
   for(var f=0;f<flechas.length;f++)(function(b){
    b.addEventListener("click",function(){ ir(i + +b.dataset.hxDir); });
   })(flechas[f]);
@@ -483,7 +531,7 @@
    slides[e].style.transformOrigin="50% "+(c0*100)+"%";
   }
   var irBase=ir;
-  ir=function(k,foco){ irBase(k,foco); alinear(); plataforma(); };
+  ir=function(k,foco,pasando){ irBase(k,foco,pasando); alinear(); plataforma(); };
   var tic=null;
   window.addEventListener("resize",function(){ if(!tic) tic=requestAnimationFrame(function(){ tic=null; alinear(); }); });
 
@@ -500,7 +548,10 @@
    })(bs[d]);
   }
 
+  if(cursor){ cursor.style.setProperty("--n",n); cursor.hidden=false; }
   ir(i);
+  // la transición entra después: al cargar, el cursor ya aparece en su lugar
+  if(cursor) requestAnimationFrame(function(){ requestAnimationFrame(function(){ cursor.classList.add("is-lista"); }); });
  })();
 
  // ── calculadora
