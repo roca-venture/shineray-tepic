@@ -1,6 +1,7 @@
 
 (function(){
  "use strict";
+ document.documentElement.classList.add("js");
  // panel de vehículos: pasa el cursor en escritorio, toca en móvil
  (function(){
   var w=document.querySelector(".mega-wrap"); if(!w) return;
@@ -20,6 +21,8 @@
   }
   document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&p.classList.contains("is-open")){ close(); b.focus(); } });
   document.addEventListener("click",function(e){ if(!w.contains(e.target)) close(); });
+  // al salir del panel con el teclado también se cierra
+  w.addEventListener("focusout",function(e){ if(e.relatedTarget && !w.contains(e.relatedTarget)) close(); });
  })();
 
  // ── encabezado: sombra al separarse del tope, y se oculta al bajar / vuelve al subir
@@ -45,12 +48,12 @@
    bar.classList.toggle("is-on", heroFuera && hdr.classList.contains("is-hidden"));
   }
 
-  var prog=document.querySelector(".hdr-prog i");
+  var prog=document.querySelector(".hdr-prog i"), portada=document.getElementById("hx");
 
   function upd(){
    var y=window.scrollY||window.pageYOffset, d=y-last;
 
-   shell.style.boxShadow = y>12
+   shell.style.boxShadow = (y>12 && !portada)
      ? "0 2px 4px rgba(23,22,26,.06), 0 18px 40px rgba(23,22,26,.10)"
      : "";
 
@@ -67,7 +70,12 @@
    if((d>0) !== (acc>0)) acc=0;
    acc+=d;
 
-   if(y<=TOPE || megaAbierto){
+   if(portada){
+     // portada, como REO: la barra nunca se esconde; es transparente sobre el escenario y
+     // se vuelve negra sólida cuando el borde de abajo del escenario pasa bajo ella
+     hdr.classList.remove("is-hidden"); acc=0;
+     hdr.classList.toggle("is-solid", portada.getBoundingClientRect().bottom <= hdr.offsetHeight);
+   } else if(y<=TOPE || megaAbierto){
      hdr.classList.remove("is-hidden"); acc=0;
    } else if(acc>OCULTAR){
      hdr.classList.add("is-hidden"); acc=0;
@@ -75,7 +83,7 @@
      hdr.classList.remove("is-hidden"); acc=0;
    }
    sync();
-   hdr.classList.toggle("is-solid", y>24);         // transparente solo arriba del todo
+   if(!portada) hdr.classList.toggle("is-solid", y>24);   // transparente solo arriba del todo
    last=y; ticking=false;
   }
 
@@ -371,7 +379,7 @@
       drag=hx.querySelector(".hx-drag"),
       flechas=hx.querySelectorAll(".hx-arr");
   function q(s){ return hx.querySelector(s); }
-  var palabra=q("[data-hx-word]"), tipo=q("[data-hx-k]"), frase=q("[data-hx-h]"),
+  var tipo=q("[data-hx-k]"), frase=q("[data-hx-h]"),
       precio=q("[data-hx-p]"), wa=q("[data-hx-wa]"), cod=q("[data-hx-w]"), ficha=q("[data-hx-u]");
   var i=+hx.dataset.inicio||0;
 
@@ -382,14 +390,16 @@
    if(w) w.textContent=d.w; if(kk) kk.textContent=d.k; if(p) p.textContent="Desde "+d.p+"*";
   }
 
+  // la regla no da la vuelta, como la de REO: del primer modelo no se puede ir más a la
+  // izquierda ni del último más a la derecha (sin flecha y sin vecino de ese lado)
   function ir(k, foco){
-   i=(k%n+n)%n;
-   var ant=(i-1+n)%n, sig=(i+1)%n;
+   i=Math.max(0,Math.min(n-1,k));
+   var ant=i-1, sig=i+1;
    for(var j=0;j<slides.length;j++){
     var s=slides[j], cur=j===i;
     s.classList.toggle("is-cur", cur);
-    s.classList.toggle("is-prev", j===ant && n>2);
-    s.classList.toggle("is-next", j===sig && n>1);
+    s.classList.toggle("is-prev", j===ant);
+    s.classList.toggle("is-next", j===sig);
     if(cur) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden","true");
     var sp=s.querySelector(".spin");
     if(sp) sp.setAttribute("tabindex", cur ? "0" : "-1");
@@ -402,7 +412,6 @@
    }
    if(foco && tabs[i]) tabs[i].focus();
    var d=datos[i];
-   if(palabra) palabra.textContent=d.w;
    if(tipo) tipo.textContent=d.k;
    if(frase) frase.textContent=d.h;
    if(precio) precio.textContent=d.p+"*";
@@ -411,8 +420,9 @@
    if(ficha) ficha.href=d.u;
    if(drag) drag.hidden=!d.s;
    for(var f=0;f<flechas.length;f++){
-    var dir=+flechas[f].dataset.hxDir;
-    flecha(flechas[f], dir<0 ? ant : sig, dir<0 ? "Anterior" : "Siguiente");
+    var dir=+flechas[f].dataset.hxDir, otro=dir<0 ? ant : sig;
+    flechas[f].hidden = otro<0 || otro>=n;
+    if(!flechas[f].hidden) flecha(flechas[f], otro, dir<0 ? "Anterior" : "Siguiente");
    }
    var cur=slides[i] && slides[i].querySelector(".spin");
    if(cur) cur.dispatchEvent(new CustomEvent("spin:activar"));
@@ -445,7 +455,8 @@
   var bgw=q(".hx-bgw"), vehBox=q(".hx-veh"), bgY=0, FOTO=1.5;   // la foto es 2400 × 1600
   function alinear(){
    if(!bgw || !vehBox || !slides[i]) return;
-   var hz=+(slides[i].dataset.hz||0); if(!hz) return;
+   var tel=window.matchMedia("(max-width:680px)").matches;   // teléfono: vehículo sin reducir
+   var hz=+((tel ? slides[i].dataset.hz1 : slides[i].dataset.hz)||0); if(!hz) return;
    var b=bgw.getBoundingClientRect(), v=vehBox.getBoundingClientRect();
    var top0=b.top-bgY, W=b.width, H=b.height;
    var dh=Math.max(W/FOTO, H), off=(H-dh)/2;                   // foto en «cover», centrada
@@ -456,15 +467,20 @@
    var tope=sobra>0 ? sobra : H*.3; y=Math.max(-tope,Math.min(tope,y));
    bgY=y; bgw.style.transform="translate3d(0,"+y.toFixed(1)+"px,0)";
   }
-  // la plataforma única toma la inclinación de la cámara del modelo elegido
+  // la plataforma única toma el centro y el alto de elipse del modelo elegido
   var tt=q(".hx-tt");
   function plataforma(){
    if(!tt || !slides[i]) return;
    var v=(slides[i].dataset.tt||"").split(",");
-   if(v.length<3) return;
+   if(v.length<2) return;
    tt.style.setProperty("--tt-c",(+v[0]*100)+"%");
    tt.style.setProperty("--tt-h",(+v[1]*100)+"%");
-   tt.style.setProperty("--tt-r",v[2]);
+  }
+  // cada vehículo se reduce alrededor del punto donde pisa (centro de la plataforma)
+  for(var e=0;e<slides.length;e++){
+   var esc=+(slides[e].dataset.tam||1), c0=+((slides[e].dataset.tt||"").split(",")[0]||.9);
+   slides[e].style.setProperty("--k", esc);
+   slides[e].style.transformOrigin="50% "+(c0*100)+"%";
   }
   var irBase=ir;
   ir=function(k,foco){ irBase(k,foco); alinear(); plataforma(); };
@@ -672,7 +688,6 @@
  // ── ¿cabe? compara el hueco que escribe la persona con las medidas de ficha
  (function(){
   var sec=document.getElementById("cabe"); if(!sec) return;
-  document.documentElement.classList.add("js");
   var form=sec.querySelector("form"), filas=sec.querySelectorAll("[data-mm]");
   var NOM={l:"fondo",w:"ancho",h:"alto"};
   // por debajo de esto se marca «Justo»: el ancho de ficha no trae espejos, por eso pide más

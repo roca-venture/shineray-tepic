@@ -19,7 +19,7 @@
  --paper:#FFFFFF;
  --bg:#F7F6F4;           /* papel cálido, más limpio */
  --bg-2:#FFFFFF;
- --wa:#128C7E;
+ --wa:#0F7A6D;           /* verde de WhatsApp, oscurecido: con letra blanca de 12 px pasa de 4.1 a 5.2 de contraste */
 
  /* ritmo vertical y horizontal */
  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
@@ -28,6 +28,7 @@
  /* radios */
  --r-xs:6px; --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:28px; --r-pill:999px;
  --r:10px;
+ --r-btn:2px;            /* todo lo que se oprime: botones, ángulos, filtros */
 
  /* sombras en capas: una cercana para definir el borde, otra difusa para elevar */
  --sh-1:0 1px 2px rgba(23,22,26,.05);
@@ -77,43 +78,67 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
  border:1px solid rgba(255,255,255,.7);border-radius:var(--r-lg);
  box-shadow:var(--sh-2);padding:0 clamp(14px,2vw,24px);
+ display:flex;align-items:center;gap:clamp(16px,2.6vw,36px);min-height:66px;
  transition:box-shadow .3s var(--ease)}
-.hdr-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}
-.brand{display:flex;align-items:center;gap:12px;color:var(--ink)}
+/* una sola fila: marca, menú y botón. Antes eran dos y, con la barra siempre a la vista,
+   ocupaban 126 px del teléfono. .hdr-top solo agrupa en el HTML; no dibuja caja. */
+.hdr-top{display:contents}
+.brand{order:1;flex:none;display:flex;align-items:center;gap:12px;color:var(--ink)}
 .brand:hover{text-decoration:none}
 .brand img{width:200px;height:auto}
 .brand-city{font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);
  border-left:1px solid var(--line);padding-left:12px}
-.hdr-act{display:flex;gap:var(--s2);flex:none}
-.hdr-nav{border-top:1px solid var(--line-2);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.hdr-nav::-webkit-scrollbar{display:none}
-.nav-row{display:flex;gap:var(--s5);align-items:center;height:50px;white-space:nowrap;font-size:14.5px;font-weight:600}
+.hdr-act{order:3;display:flex;gap:var(--s2);flex:none}
+.hdr-act .btn{min-height:44px;padding:0 18px;gap:5px;font-size:12px;white-space:nowrap}
+.hdr-nav{order:2;flex:1 1 auto;min-width:0}
+.nav-corto{display:none}
+.nav-row{display:flex;gap:var(--s5);align-items:center;height:66px;white-space:nowrap;font-size:14.5px;font-weight:600}
 .nav-row a{color:var(--ink-2);position:relative;transition:color .2s;display:inline-flex;align-items:center;min-height:44px}
 .nav-row a:hover,.nav-row a[aria-current]{color:var(--ink);text-decoration:none}
 .nav-row a[aria-current]{box-shadow:inset 0 -2px 0 var(--red)}
+/* entre tableta y escritorio el botón se queda en «Cotizar» para que quepa la fila */
+@media(max-width:1120px){.hdr-largo{display:none}}
+/* teléfono y tableta: marca, botón y «Menú». El panel trae los modelos y también el
+   comparador, la sucursal y la cotización, así que los enlaces sueltos sobran aquí. */
+@media(max-width:920px){
+ .hdr-shell{gap:14px;min-height:58px}
+ .brand{margin-right:auto}
+ .hdr-act{order:2}
+ .hdr-nav{order:3;flex:none}
+ .nav-row{height:58px}
+ .nav-row>a,.nav-largo{display:none}
+ .nav-corto{display:inline}
+}
+@media(max-width:480px){.hdr-shell{gap:12px;padding:0 12px}.brand-city{display:none}.hdr-act .btn{padding:0 12px}}
+@media(max-width:380px){.hdr .brand img{width:130px}}
 
 /* ───────────────────────── botones ───────────────────────── */
+/* Un solo estilo en todo el sitio, el de la portada: 48 px de alto, esquinas de 2 px,
+   mayúsculas espaciadas y sin sombra. Con texto largo crece hacia abajo, no se desborda. */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
- height:48px;padding:0 26px;border-radius:var(--r-pill);
- font-weight:600;font-size:15px;letter-spacing:-.01em;
+ min-height:48px;padding:8px 24px;border-radius:var(--r-btn);
+ font-weight:700;font-size:13.5px;line-height:1.25;letter-spacing:.16em;text-transform:uppercase;
  border:1px solid transparent;cursor:pointer;text-align:center;
  transition:transform .22s var(--ease), box-shadow .22s var(--ease), background .2s, color .2s, border-color .2s}
 .btn:hover{text-decoration:none;transform:translateY(-1px)}
 .btn:active{transform:translateY(0)}
-.btn-lg{height:58px;padding:0 36px;font-size:16.5px}
+.btn-lg{padding:8px 28px}
 .btn-blk{width:100%}
-.btn-red{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(243,39,53,.24)}
-.btn-red:hover{background:var(--red-d);box-shadow:0 8px 22px rgba(243,39,53,.30)}
-.btn-wa{background:var(--wa);color:#fff;box-shadow:0 4px 14px rgba(18,140,126,.22)}
-.btn-wa:hover{background:#0F7A6D;box-shadow:0 8px 22px rgba(18,140,126,.28)}
-.btn-ink{background:var(--ink);color:#fff;box-shadow:0 4px 14px rgba(23,22,26,.18)}
-.btn-ink:hover{background:#000;box-shadow:0 8px 22px rgba(23,22,26,.26)}
-.btn-wht{background:#fff;color:var(--ink);box-shadow:var(--sh-2)}
-.btn-wht:hover{box-shadow:var(--sh-3)}
-.btn-ghost,.btn-line{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:var(--sh-1)}
-.btn-ghost:hover,.btn-line:hover{border-color:var(--ink);box-shadow:var(--sh-2)}
+/* letra oscura sobre el rojo: 4.8 de contraste; con blanca eran 4.1 */
+.btn-red{background:var(--red);color:#0B0B0C}
+.btn-red:hover{background:#FF4A55}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:#0C665B}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:#000}
+.btn-wht{background:#fff;color:var(--ink)}
+.btn-wht:hover{background:#F1EFEC}
+.btn-ghost,.btn-line{background:#fff;color:var(--ink);border-color:var(--ink-3)}
+.btn-ghost:hover,.btn-line:hover{border-color:var(--ink)}
 .btn-ghost-w{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.4);backdrop-filter:blur(6px)}
 .btn-ghost-w:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.75)}
+/* en teléfono las mayúsculas espaciadas no caben: menos espaciado */
+@media(max-width:560px){.btn,.btn-lg{padding:8px 16px;font-size:13px;letter-spacing:.08em}.hdr-act .btn{font-size:12px}}
 
 /* ─────── escenario: el vehículo manda, el texto es el pie de foto ─────── */
 /* escenario de la página de modelo: recorta lo que sobresalga del ancho de la
@@ -198,8 +223,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .spin-ui{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:clamp(10px,2vw,18px)}
 .spin-ui[hidden]{display:none}
 .spin-views{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.spin-v{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;
- background:var(--paper);color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;letter-spacing:.01em;
+.spin-v{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-btn);
+ background:var(--paper);color:var(--ink-2);font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
  cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .spin-v:hover{color:var(--ink);border-color:var(--ink-3)}
 .spin-v[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -212,8 +237,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 @media(prefers-reduced-motion:reduce){.spin-rule i{transition:none}}
 .spin.is-ready .spin-img{visibility:hidden}
 .spin-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
- background:rgba(23,22,26,.88);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:var(--r-pill);
- padding:10px 20px;font:600 13px Shineray,system-ui;cursor:pointer;font-family:inherit;
+ background:rgba(23,22,26,.88);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:var(--r-btn);
+ padding:10px 20px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
  box-shadow:var(--sh-3);transition:opacity .3s,transform .3s var(--ease)}
 .spin-hint:hover{transform:translateX(-50%) translateY(-2px)}
 .spin.is-on .spin-hint{opacity:0;pointer-events:none}
@@ -333,7 +358,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* panel desplegable de vehículos */
 .mega-wrap{position:static}
 .nav-trigger{background:none;border:0;font:inherit;font-weight:600;font-size:14.5px;color:var(--ink-2);
- cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:var(--s2);height:50px;transition:color .2s}
+ cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:var(--s2);height:66px;min-width:44px;transition:color .2s}
+@media(max-width:920px){.nav-trigger{height:58px}}
 .nav-trigger:hover,.nav-trigger[aria-expanded="true"]{color:var(--ink)}
 .caret{width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
  transform:translateY(-2px) rotate(45deg);transition:transform .25s var(--ease)}
@@ -344,7 +370,9 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  box-shadow:var(--sh-4);z-index:60;
  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px);
  transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s}
-.mega-wrap:hover .mega,.mega-wrap:focus-within .mega,.mega.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+/* sin JS se abre con el cursor o el teclado; con JS solo cuenta .is-open: el foco del
+   botón lo dejaba abierto aunque se cerrara con Escape o con otro clic */
+html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega,.mega.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .mega-in{display:grid;grid-template-columns:1fr 236px;gap:var(--s6);padding:var(--s6) clamp(14px,2vw,24px) var(--s6)}
 .mega-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s3)}
 .mcard{display:flex;flex-direction:column;text-align:center;color:var(--ink);background:var(--bg);
@@ -433,7 +461,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
    checkbox del sistema se esconde (sigue enfocable) y en su lugar va el punto,
    el mismo recurso que marca el vehículo activo en el carrusel. */
 .cmp-chip{position:relative;display:inline-flex;align-items:center;gap:9px;
- border:1px solid var(--line);border-radius:var(--r-pill);padding:9px 18px;
+ border:1px solid var(--line);border-radius:var(--r-btn);padding:9px 18px;
  font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);
  background:transparent;cursor:pointer;user-select:none;
  transition:color .22s var(--ease),border-color .22s var(--ease),
@@ -515,28 +543,41 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 
 /* botón flotante de WhatsApp */
 .fab{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:var(--s2);
- height:54px;padding:0 22px;background:var(--wa);color:#fff;border-radius:var(--r-pill);
- font-weight:700;font-size:15px;box-shadow:0 8px 26px rgba(18,140,126,.36);
+ height:54px;padding:0 22px;background:var(--wa);color:#fff;border-radius:var(--r-btn);
+ font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 8px 26px rgba(18,140,126,.36);
  transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .fab:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 12px 32px rgba(18,140,126,.44)}
 
 /* ───────────────────────── adaptable ───────────────────────── */
+/* panel de vehículos: por debajo de 1080 px las cinco tarjetas no caben a lo ancho */
+@media(max-width:1080px){
+ .mega-in{grid-template-columns:1fr;gap:var(--s4);padding:var(--s4)}
+ /* el panel cabe entero: primero los enlaces, que ya no están en la barra, y cada modelo
+    en un renglón (foto, nombre, precio) en vez de tarjetas altas */
+ .mega-links{order:-1;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s2);
+  border-left:0;border-bottom:1px solid var(--line);padding:0 0 var(--s3)}
+ .mega-links a{display:flex;align-items:center;min-height:44px;padding:0;font-size:14px}
+ .mega-cards{grid-template-columns:1fr;gap:6px}
+ .mega .mcard{display:grid;grid-template-columns:clamp(54px,16vw,84px) minmax(0,1fr) auto;column-gap:var(--s2);align-items:center;
+  text-align:left;padding:6px 10px 6px 6px;border-radius:var(--r-sm)}
+ .mcard img{grid-row:1/3;margin:0}
+ .mcard b{align-self:end;line-height:1.2}
+ .mcard span{grid-column:2;align-self:start}
+ .mcard em{grid-column:3;grid-row:1/3;margin:0;font-size:13px}
+ .mcard .mcard-go{display:none}
+ .mega{max-height:calc(100vh - 84px);max-height:calc(100svh - 84px);overflow-y:auto}
+}
 @media(max-width:860px){
  body{font-size:16.5px}
  .cols2,.calc-box,.testi-grid{grid-template-columns:1fr;gap:var(--s5)}
- .mega-in{grid-template-columns:1fr;gap:var(--s4);padding:var(--s4)}
- .mega-cards{grid-template-columns:repeat(2,1fr)}
- .mega-links{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:var(--s3)}
- .mega{max-height:74vh;overflow-y:auto}
  .stage-veh{margin-top:clamp(8px,9vw,40px)}
  .stage-foot h1{font-size:clamp(26px,5.6vw,34px)}
  .kpis-full{gap:var(--s5) var(--s4)}
  .kpis-full .kpi{flex:1 1 44%}
  .kpis-full .kpi b{font-size:30px}
  .ftr-grid{grid-template-columns:1fr 1fr}
- .brand img{width:158px}
+ .brand img{width:146px}
  .brand-city{font-size:12px;padding-left:9px}
- .hdr-act .btn{height:44px;padding:0 16px;font-size:14px}
  .sec{padding:var(--s7) 0}
  .calc-v{font-size:36px}
 }
@@ -544,9 +585,6 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  .ftr-grid{grid-template-columns:1fr}
  .kpis{gap:var(--s5)}
  .cta-row .btn{flex:1 1 100%}
- /* antes se escondía en pantallas chicas porque al lado estaba "Cotizar";
-    ahora es el único botón del encabezado, así que se queda */
- .hdr-act .btn-wa{padding:0 14px;font-size:13.5px}
  .fab span{display:none}
  .fab{padding:0 17px}
 }
@@ -577,7 +615,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  white-space:nowrap}
 .modelbar-price em{font-style:normal;font-size:12px;font-weight:400;color:var(--ink-2)}
 .modelbar-act{display:flex;gap:var(--s2);flex:none}
-.modelbar-act .btn{height:40px;padding:0 18px;font-size:14px}
+.modelbar-act .btn{min-height:44px;padding:0 18px;font-size:12px}
 @media(max-width:860px){
  .modelbar-id span,.modelbar-price em{display:none}
  .modelbar-in{gap:var(--s3)}
@@ -683,14 +721,15 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  background:var(--bg);color:var(--ink);color-scheme:dark}
 .dk .hdr-shell{background:transparent;border-color:transparent;box-shadow:none;
  -webkit-backdrop-filter:none;backdrop-filter:none;transition:background .3s,border-color .3s,box-shadow .3s}
-.dk .hdr.is-solid .hdr-shell{background:rgba(20,19,23,.82);border-color:rgba(255,255,255,.08);
- -webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}
-.dk .hdr:not(.is-solid) .hdr-nav{border-top-color:rgba(255,255,255,.1)}
+/* portada: al dejar atrás el escenario la barra se vuelve negra sólida de lado a lado, como
+   la de REO (fondo #0B0B0C y sombra, en .2 s); el marco redondeado sigue transparente */
+.dk .hdr{transition:transform .34s var(--ease),background-color .2s,box-shadow .2s}
+.dk .hdr.is-solid{background:#0B0B0C;box-shadow:0 1px 0 rgba(244,241,234,.06),0 8px 24px rgba(0,0,0,.45)}
 .dk .mega{background:rgba(20,19,23,.97)}
-.dk .btn-ink{background:#F3F0EB;color:#0C0B0E;box-shadow:none}
+.dk .btn-ink{background:#F3F0EB;color:#0C0B0E}
 .dk .btn-ink:hover{background:#fff}
-.dk .btn-line,.dk .btn-ghost{background:transparent;color:var(--ink);border-color:rgba(255,255,255,.28);box-shadow:none}
-.dk .btn-line:hover,.dk .btn-ghost:hover{border-color:var(--ink);background:rgba(255,255,255,.05)}
+.dk .btn-line,.dk .btn-ghost{background:transparent;color:#F4F1EA;border-color:rgba(244,241,234,.42)}
+.dk .btn-line:hover,.dk .btn-ghost:hover{border-color:#F4F1EA;background:rgba(244,241,234,.06)}
 .dk .btn-wht{color:#0C0B0E}
 .dk .skip:focus{background:#0C0B0E}
 .dk .sec-dark{background:#141317}
@@ -711,8 +750,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* La portada sube por debajo del encabezado transparente (--hdr-h lo mide el JS) y
    lleva de fondo una bodega real, como el desierto de REO (escena.py la prepara). */
 .hx{position:relative;overflow:hidden;isolation:isolate;background:#0C0B0E;
- margin-top:calc(-1 * var(--hdr-h,132px));
- padding:calc(var(--hdr-h,132px) + clamp(8px,1.2vw,14px)) 0 clamp(14px,2vw,22px);border-bottom:1px solid var(--line)}
+ margin-top:calc(-1 * var(--hdr-h,84px));
+ padding:calc(var(--hdr-h,84px) + clamp(8px,1.2vw,14px)) 0 clamp(14px,2vw,22px);border-bottom:1px solid var(--line)}
 /* la foto se mueve arriba o abajo para que su horizonte quede a la altura de la cámara
    de cada vehículo (data-hz); por eso sobra un 14 % arriba y abajo */
 .hx-bgw{position:absolute;left:0;right:0;top:-14%;bottom:-14%;z-index:-2;pointer-events:none;
@@ -736,41 +775,50 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 72%,transparent 100%)}}
 @media(prefers-reduced-motion:reduce){.hx-bgw,.hx-bg{transition:none}}
 .hx-top{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.4vw,14px);text-align:center}
-.hx-views{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:52px}
-/* Día / Noche: control segmentado, como el de REO */
-.hx-dn{display:flex;gap:2px;padding:3px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(12,11,14,.5)}
+.hx-views{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 12px;min-height:34px}
+/* Día / Noche: control segmentado con las medidas del de REO (140 × 34 a 1536 px):
+   filo de 1 px hacia dentro, 2 px de margen, botones de 30 px de alto, letra de 12 px con
+   espaciado .18em y el no elegido al 74 %. El área de toque sigue siendo de 44 px. */
+.hx-dn{display:flex;gap:0;padding:2px;border:0;border-radius:2px;background:none;box-shadow:inset 0 0 0 1px rgba(244,241,234,.42)}
 .hx-dn[hidden]{display:none}
-.hx-dnb{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:5px;background:none;cursor:pointer;
- font:inherit;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
-.hx-dnb:hover{color:var(--ink)}
-.hx-dnb[aria-pressed="true"]{background:#F3F0EB;color:#0C0B0E}
+.hx-dnb{position:relative;height:30px;min-width:68px;padding:0 14px;border:0;border-radius:1px;background:none;cursor:pointer;
+ font:inherit;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#F4F1EA;opacity:.74;
+ transition:opacity .2s,background .2s,color .2s}
+.hx-dnb::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+.hx-dnb:hover{opacity:1}
+.hx-dnb[aria-pressed="true"]{background:#F4F1EA;color:#0B0B0C;opacity:1}
 .hx-dnb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
-/* regla de modelos: el nombre grande arriba, las marcas de la regla y el precio abajo */
-.hx-ruler{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(780px,100%)}
-.hx-tab{position:relative;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:2px 2px 0;
- background:none;border:0;font:inherit;color:var(--ink-3);cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .25s}
-.hx-tab b{font-size:clamp(20px,min(3.6vw,5.2svh),46px);font-weight:800;letter-spacing:-.045em;line-height:1}
-.hx-tab span{margin-top:24px;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+/* regla de modelos, con las proporciones de la de REO: nombre de 53 px con espaciado .06em
+   (los no elegidos más delgados y en gris cálido), riel de 4 px con topes en los extremos,
+   rayitas finas debajo, cursor crema de 70 × 20 y precio de 13 px a 34 px del nombre */
+.hx-ruler{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(900px,100%)}
+.hx-ruler::before{content:"";position:absolute;left:-10px;right:-10px;bottom:29px;height:12px;pointer-events:none;
+ background:linear-gradient(rgba(244,241,234,.45),rgba(244,241,234,.45)) left center/2px 12px no-repeat,
+  linear-gradient(rgba(244,241,234,.45),rgba(244,241,234,.45)) right center/2px 12px no-repeat,
+  linear-gradient(rgba(244,241,234,.16),rgba(244,241,234,.16)) center/calc(100% - 8px) 4px no-repeat}
+.hx-ruler::after{content:"";position:absolute;left:0;right:0;bottom:24px;height:4px;pointer-events:none;
+ background:repeating-linear-gradient(90deg,rgba(244,241,234,.28) 0 1px,transparent 1px 8px)}
+.hx-tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:0 2px;
+ background:none;border:0;font:inherit;color:#9A9387;cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .25s}
+.hx-tab b{font-size:clamp(20px,min(3.44vw,6.4svh),53px);font-weight:400;letter-spacing:.06em;line-height:1;white-space:nowrap}
+.hx-tab span{margin-top:34px;font-size:13px;font-weight:600;line-height:13px;letter-spacing:.08em;color:#F4F1EA;font-variant-numeric:tabular-nums}
 /* en teléfonos de 360 px los cinco precios se tocaban: sin asterisco ni espaciado (la
    nota del asterisco sigue al pie de la portada y en el precio grande) */
 .hx-tab span i{font-style:normal}
-@media(max-width:420px){.hx-tab span{letter-spacing:0}.hx-tab span i{display:none}}
-.hx-tab::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:9px;
- border-bottom:1px solid rgba(255,255,255,.26);
- background:repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 1px,transparent 1px 11px)}
-.hx-tab.on{color:var(--ink)}
-.hx-tab.on::after{content:"";position:absolute;left:50%;bottom:19px;width:46px;height:15px;transform:translateX(-50%);
- border:1px solid rgba(255,255,255,.55);border-radius:3px;
- background:linear-gradient(90deg,transparent 44%,var(--red) 44% 56%,transparent 56%) #0C0B0E}
-.hx-tab:hover{color:var(--ink-2)}
-.hx-tab.on:hover{color:var(--ink)}
-.hx-tab:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
+@media(max-width:420px){.hx-tab span{font-size:12px;font-weight:400;letter-spacing:0}.hx-tab span i{display:none}.hx-tab b{letter-spacing:.02em}}
+.hx-tab.on{color:#F4F1EA}
+.hx-tab.on b{font-weight:800}
+.hx-tab.on::after{content:"";position:absolute;left:50%;bottom:25px;width:min(70px,92%);height:20px;transform:translateX(-50%);
+ border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.35);
+ background:linear-gradient(var(--red),var(--red)) center/2px 14px no-repeat,
+  repeating-linear-gradient(90deg,rgba(11,11,12,.5) 0 1px,transparent 1px 4px) center/calc(100% - 18px) 12px no-repeat,
+  #F4F1EA}
+.hx-tab:hover{color:#C9C2B6}
+.hx-tab.on:hover{color:#F4F1EA}
+.hx-tab:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
 
 .hx-stage{position:relative;margin-top:clamp(2px,1vw,10px)}
-.hx-word{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:0;pointer-events:none;user-select:none;
- font-size:clamp(110px,24vw,360px);font-weight:800;letter-spacing:-.07em;line-height:.8;white-space:nowrap;
- color:rgba(255,255,255,.04)}
 /* todo el escenario cabe en una pantalla, como el de REO: el ancho del vehículo sale
    del alto disponible (pantalla menos encabezado, regla, barra y nota ≈ 420 px).
    2.2567 = 1600/709, la proporción de las fotos. */
@@ -781,10 +829,13 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  margin-top:calc(var(--w) * -.075)}
 .hs{position:absolute;inset:0;opacity:0;transform:scale(.6);pointer-events:none;z-index:0;
  transition:opacity .6s var(--ease),transform .6s var(--ease),filter .6s var(--ease)}
-.hs.is-cur{opacity:1;transform:none;z-index:3;pointer-events:auto}
+/* --k: escala del vehículo en la portada (data-tam, de PORTADA_PX_MM en data.py). El JS pone
+   el origen de la escala donde el vehículo pisa el centro de la plataforma, así que al
+   reducirse no se despega de ella; los vecinos quedan sobre la misma línea de piso. */
+.hs.is-cur{opacity:1;transform:scale(var(--k,1));z-index:3;pointer-events:auto}
 .hs.is-prev,.hs.is-next{opacity:.5;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.5)}
-.hs.is-prev{transform:translateX(-64%) scale(.6)}
-.hs.is-next{transform:translateX(64%) scale(.6)}
+.hs.is-prev{transform:translateX(-64%) scale(calc(var(--k,1) * .8))}
+.hs.is-next{transform:translateX(64%) scale(calc(var(--k,1) * .8))}
 .hs.is-prev:hover,.hs.is-next:hover{opacity:.75}
 .hs:not(.is-cur) .spin{pointer-events:none}
 .hs .spin,.hs-img{position:relative;z-index:2}
@@ -792,67 +843,76 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .hs-rf{position:absolute;left:0;top:0;width:100%;height:125%;z-index:1;pointer-events:none}
 .hs-img{width:100%;height:100%;object-fit:contain}
 /* tornamesa: los vehículos tocan el piso entre el 93 y el 96 % del alto de la imagen.
-   Superficie pareja, sin sombra propia: la sombra de contacto ya viene en cada foto y
-   cambia con el ángulo. (Antes había una mancha oscura fija debajo y un brillo al centro;
-   la sombra de la foto se movía encima de ellas y parecía que la base cambiaba.)
-   El canto de la plataforma es la sombra desplazada 7 px hacia abajo. */
+   La sombra de contacto ya viene en cada foto y cambia con el ángulo; por eso la
+   superficie no lleva otra debajo del vehículo. */
 /* Una sola plataforma, quieta en el centro del escenario: al cambiar de modelo solo se
-   deslizan los vehículos y al arrastrar solo gira el vehículo. Centro, alto e inclinación
+   deslizan los vehículos y al arrastrar solo gira el vehículo. Centro y alto
    de la elipse los pone el JS según la cámara del modelo elegido (data-tt, de PLATO en
-   data.py) y cambian en .6 s: el T50 se fotografió desde más arriba y necesita una elipse
-   más abierta. Valores por omisión: los del T30. Va encima de los vecinos (z 2) y debajo
+   data.py) y cambian en .6 s; entre modelos varían poco. Valores por omisión: los del T30. Va encima de los vecinos (z 2) y debajo
    del vehículo elegido (z 3). */
-/* plataforma de metal cepillado (versión 2): cara superior iluminada hacia atrás, anillos
-   finos, canto oscuro de 10 px (la sombra desplazada) con filo claro arriba */
-.hx-tt{position:absolute;left:9%;right:9%;top:calc(var(--tt-c,91%) - var(--tt-h,12.8%) / 2);height:var(--tt-h,12.8%);
- z-index:2;border-radius:50%;pointer-events:none;transition:top .6s var(--ease),height .6s var(--ease);
- background:radial-gradient(ellipse 60% 70% at 42% 28%,rgba(215,215,225,.26),rgba(150,150,160,.1) 45%,transparent 72%),
-  repeating-radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.03) 0 1px,transparent 1px 7px),
-  radial-gradient(ellipse at 50% 40%,#46464d 0%,#2f2f35 60%,#232328 100%);
- box-shadow:inset 0 0 0 1.5px rgba(228,228,235,.85),0 10px 0 #1c1c21,0 10px 0 1px rgba(255,255,255,.07),0 34px 60px rgba(0,0,0,.65)}
-@media(max-width:680px){.hx-tt{box-shadow:inset 0 0 0 1px rgba(228,228,235,.85),0 5px 0 #1c1c21,0 5px 0 1px rgba(255,255,255,.07),0 18px 34px rgba(0,0,0,.65)}}
-/* marcas en el borde y una luz roja fija al frente: un círculo aplastado con la
-   inclinación de la cámara (r), para que las marcas sigan la perspectiva de la elipse */
-.hs-tt-p{position:absolute;left:0;right:0;top:50%;aspect-ratio:1;border-radius:50%;
- transform:translateY(-50%) scaleY(var(--tt-r,.069));transition:transform .6s var(--ease);
- background:conic-gradient(from 174deg,rgba(243,39,53,.95) 0 12deg,transparent 12deg),
-  repeating-conic-gradient(from -.6deg,rgba(255,255,255,.34) 0 1.2deg,transparent 1.2deg 10deg);
- -webkit-mask:radial-gradient(circle closest-side,transparent 0 86%,#000 86.5% 94%,transparent 94.5%);
- mask:radial-gradient(circle closest-side,transparent 0 86%,#000 86.5% 94%,transparent 94.5%)}
-@media(prefers-reduced-motion:reduce){.hx-tt,.hs-tt-p{transition:none}}
-@media(max-width:1100px){.hs.is-prev{transform:translateX(-44%) scale(.5)}.hs.is-next{transform:translateX(44%) scale(.5)}}
-@media(max-width:680px){.hs.is-prev,.hs.is-next{opacity:0;pointer-events:none}}
+/* plataforma como la de REO (versión 3): cara superior oscura y pulida con anillos finos y
+   un brillo cálido al fondo, sobre un canto grueso de acero cepillado (claro al frente,
+   oscuro a los lados) y una sombra amplia debajo. Sin marcas ni luz roja.
+   .hx-tt solo da la posición; ::before es el canto y ::after la cara. El canto es media
+   elipse bajada --tt-g: su radio vertical es su alto menos ese grosor. */
+.hx-tt{--tt-g:clamp(6px,1.3vw,18px);position:absolute;left:9%;right:9%;top:calc(var(--tt-c,91%) - var(--tt-h,12.8%) / 2);height:var(--tt-h,12.8%);
+ z-index:2;pointer-events:none;transition:top .6s var(--ease),height .6s var(--ease)}
+.hx-tt::before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(50% + var(--tt-g));
+ border-radius:0 0 50% 50% / 0 0 calc(100% - var(--tt-g)) calc(100% - var(--tt-g));
+ background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%),
+  linear-gradient(90deg,#1d1d20 0%,#46464c 9%,#8a8a91 24%,#c6c6cb 40%,#e4e4e7 50%,#c0c0c5 60%,#84848b 76%,#424248 91%,#1b1b1e 100%);
+ box-shadow:0 10px 18px rgba(0,0,0,.45),0 28px 56px rgba(0,0,0,.6)}
+.hx-tt::after{content:"";position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(ellipse 52% 60% at 36% 22%,rgba(210,168,124,.42),rgba(150,116,84,.16) 48%,transparent 78%),
+  radial-gradient(ellipse 42% 50% at 72% 24%,rgba(225,225,232,.12),transparent 70%),
+  radial-gradient(ellipse closest-side at 50% 50%,transparent 0 90%,rgba(255,255,255,.10) 90.6% 91.6%,transparent 92.4%),
+  repeating-radial-gradient(ellipse closest-side at 50% 50%,rgba(255,255,255,.028) 0,rgba(255,255,255,0) .45%,rgba(255,255,255,.028) .9%),
+  radial-gradient(ellipse at 50% 30%,#2d2c2f 0%,#1b1b1e 55%,#111113 100%);
+ box-shadow:inset 0 0 0 1px rgba(235,235,240,.3),inset 0 -8px 14px rgba(0,0,0,.35),0 1.5px 0 rgba(255,255,255,.55)}
+@media(prefers-reduced-motion:reduce){.hx-tt{transition:none}}
+@media(max-width:1100px){.hs.is-prev{transform:translateX(-48%) scale(calc(var(--k,1) * .7))}.hs.is-next{transform:translateX(48%) scale(calc(var(--k,1) * .7))}}
+/* en teléfono el vehículo va a tamaño completo: reducido se veía de ~150 px */
+@media(max-width:680px){.hs.is-prev,.hs.is-next{opacity:0;pointer-events:none}.hs.is-cur{transform:none}}
 
-/* flechas a los lados: anuncian cuál sigue, como las tarjetas laterales de REO */
+/* flechas a los lados: tecla crema de 44 px y solo el código del modelo (antes llevaban
+   tipo y precio, como las de REO, y se veían demasiado grandes) */
 .hx-arr{position:absolute;top:46%;transform:translateY(-50%);z-index:5;display:flex;align-items:center;gap:12px;
- min-height:56px;padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:10px;
- background:rgba(12,11,14,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
- color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
-.hx-arr:hover{border-color:rgba(255,255,255,.42);background:rgba(20,19,23,.92)}
-.hx-prev{left:clamp(8px,2.4vw,32px)}
-.hx-next{right:clamp(8px,2.4vw,32px);flex-direction:row-reverse;text-align:right}
-.hx-arr svg{flex:none;width:40px;height:40px;padding:9px;border-radius:7px;background:#F3F0EB;color:#0C0B0E}
-.hx-arr-t{display:flex;flex-direction:column;gap:1px;min-width:0;padding:0 4px}
-.hx-arr-t b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.hx-arr-t span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.hx-arr-t em{font-style:normal;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-@media(max-width:900px){.hx-arr-t{display:none}.hx-arr{padding:5px;min-height:44px;top:42%}}
+ padding:4px 16px 4px 4px;border:1px solid rgba(244,241,234,.12);border-radius:2px;
+ background:rgba(14,13,12,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+ color:#F4F1EA;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.hx-arr:hover{border-color:rgba(244,241,234,.36);background:rgba(14,13,12,.6)}
+.hx-arr[hidden]{display:none}
+.hx-prev{left:clamp(8px,2.4vw,40px)}
+.hx-next{right:clamp(8px,2.4vw,40px);flex-direction:row-reverse;text-align:right;padding:4px 4px 4px 16px}
+.hx-arr svg{flex:none;width:44px;height:44px;padding:11px;border-radius:2px;background:rgba(244,241,234,.94);color:#0B0B0C}
+.hx-arr-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hx-arr-t b{font-size:18px;font-weight:800;letter-spacing:.06em;line-height:1}
+.hx-arr-t span,.hx-arr-t em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2em;line-height:1.25;text-transform:uppercase;color:#E2DBCF;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.hx-arr-t{display:none}.hx-arr,.hx-next{padding:0;gap:0;top:42%}.hx-arr svg{width:44px;height:44px;padding:11px}}
 
-.hx-drag{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:clamp(10px,1.4vw,16px);
- font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
-.hx-drag[hidden]{display:none}
-.hx-drag i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+/* va debajo del canto de la plataforma (--tt-g, hasta 18 px) y encima de su sombra */
+.hx-drag{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:9px;margin-top:calc(clamp(6px,1.3vw,18px) + clamp(10px,1.4vw,16px));
+ font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F4F1EA}
+/* sin 360° (T32) la pista se esconde pero guarda su lugar: si no, la portada se acorta y
+   el fondo brinca al pasar por ese modelo */
+.hx-drag[hidden]{visibility:hidden}
 
-/* barra al pie: tipo y frase | precio | acción */
-.hx-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(14px,2.6vw,34px);
+/* barra al pie: tipo y frase | precio | acción, con la tipografía de la de REO: rótulo de
+   12 px con espaciado .24em, frase de 15 px, precio de 25–30 px y botón cuadrado de 48 px
+   en mayúsculas espaciadas */
+.hx-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(14px,2.2vw,30px);
  margin-top:clamp(10px,1.4vw,16px)}
-.hx-k{display:block;margin-bottom:4px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
-.hx-desc{text-align:right;max-width:30ch}
-.hx-desc p{font-size:16px;line-height:1.35;color:var(--ink)}
-.hx-price{padding:0 clamp(14px,2.6vw,34px);border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.hx-price b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.hx-k{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F4F1EA}
+.hx-desc{text-align:right;max-width:34ch}
+.hx-desc p{font-size:15px;line-height:1.35;color:#F4F1EA}
+.hx-price{padding:0 clamp(14px,2.2vw,30px);border-left:1px solid rgba(244,241,234,.2);border-right:1px solid rgba(244,241,234,.2)}
+.hx-price .hx-k{font-weight:600;letter-spacing:.22em;color:#DDD6C9}
+.hx-price b{display:block;font-size:clamp(22px,1.65vw,30px);font-weight:600;letter-spacing:.02em;line-height:1;font-variant-numeric:tabular-nums}
 .hx-cta{display:flex;gap:10px;flex-wrap:wrap}
-.hx-fine{margin-top:clamp(8px,1.2vw,12px);text-align:center;font-size:12px;color:var(--ink-3)}
+.hx-cta .btn{padding:0 20px 0 24px}
+.hx-cta .btn-red::after{content:"→";margin-left:12px;font-size:16px;letter-spacing:0}
+.hx-fine{margin-top:clamp(8px,1.2vw,12px);text-align:center;font-size:12px;color:#BDB6AA}
+@media(max-width:560px){.hx-cta .btn{padding:0 16px}}
 @media(max-width:860px){
  .hx-bar{flex-direction:column;gap:14px}
  .hx-desc{text-align:center;max-width:none}
@@ -876,7 +936,9 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .ln-dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .ln-dl dt{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .ln-dl dd{font-size:14.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.ln-p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:auto}
+/* el rótulo va arriba del precio: a un lado se partía en tres renglones */
+.ln-p{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.ln .btn{padding:8px 10px;font-size:13px;letter-spacing:.06em}
 .ln-p span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .ln-p b{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ln-f{display:flex;justify-content:center;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--ink-2)}
