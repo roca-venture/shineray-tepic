@@ -893,7 +893,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* va debajo del canto de la plataforma (--tt-g, hasta 18 px) y encima de su sombra */
 .hx-drag{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:9px;margin-top:calc(clamp(6px,1.3vw,18px) + clamp(10px,1.4vw,16px));
  font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F4F1EA}
-/* sin 360° (T32) la pista se esconde pero guarda su lugar: si no, la portada se acorta y
+/* si un modelo no tiene 360°, la pista se esconde pero guarda su lugar: si no, la portada se acorta y
    el fondo brinca al pasar por ese modelo */
 .hx-drag[hidden]{visibility:hidden}
 
