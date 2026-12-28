@@ -10,6 +10,7 @@
 :root{
  /* color */
  --red:#F32735; --red-d:#C81C29; --red-soft:#FDF2F3;
+ --red-t:#C81C29;        /* rojo para texto sobre fondo claro: 5.3 de contraste (el de los botones daba 3.8) */
  --ink:#17161A;          /* negro cálido, más profundo que el gris anterior */
  --ink-80:#3A383E;
  --ink-2:#6C6A73;        /* texto secundario */
@@ -19,7 +20,6 @@
  --paper:#FFFFFF;
  --bg:#F7F6F4;           /* papel cálido, más limpio */
  --bg-2:#FFFFFF;
- --wa:#0F7A6D;           /* verde de WhatsApp, oscurecido: con letra blanca de 12 px pasa de 4.1 a 5.2 de contraste */
 
  /* ritmo vertical y horizontal */
  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
@@ -36,7 +36,7 @@
  --sh-3:0 1px 2px rgba(23,22,26,.05), 0 14px 34px rgba(23,22,26,.09);
  --sh-4:0 2px 4px rgba(23,22,26,.06), 0 28px 60px rgba(23,22,26,.13);
 
- --max:1200px;
+ --max:1200px; --wrap-x:clamp(20px,4vw,32px);
  --ease:cubic-bezier(.2,.7,.2,1);
 }
 
@@ -48,10 +48,10 @@
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
 body{font-family:Shineray,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px;
- overflow-x:hidden;overflow-x:clip;max-width:100%;padding-bottom:76px;
+ overflow-x:hidden;overflow-x:clip;max-width:100%;
  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 img{max-width:100%;height:auto;display:block}
-a{color:var(--red);text-decoration:none}
+a{color:var(--red-t);text-decoration:none}
 a:hover{text-decoration:underline}
 
 /* escala tipográfica: más contraste entre niveles, tracking más cerrado en display */
@@ -60,8 +60,9 @@ h1{font-size:clamp(38px,6.2vw,74px);letter-spacing:-.045em}
 h2{font-size:clamp(30px,4.4vw,52px);letter-spacing:-.04em}
 h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 
-.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(20px,4vw,32px)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--wrap-x)}
 .narrow{max-width:700px}
+.medio{max-width:960px}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:8px;top:8px;z-index:99;background:#fff;padding:10px 14px;border:2px solid var(--red);border-radius:var(--r-xs)}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:2px}
@@ -117,22 +118,20 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
    mayúsculas espaciadas y sin sombra. Con texto largo crece hacia abajo, no se desborda. */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
  min-height:48px;padding:8px 24px;border-radius:var(--r-btn);
- font-weight:700;font-size:13.5px;line-height:1.25;letter-spacing:.16em;text-transform:uppercase;
+ font-family:inherit;font-weight:700;font-size:13.5px;line-height:1.25;letter-spacing:.16em;text-transform:uppercase;
  border:1px solid transparent;cursor:pointer;text-align:center;
  transition:transform .22s var(--ease), box-shadow .22s var(--ease), background .2s, color .2s, border-color .2s}
 .btn:hover{text-decoration:none;transform:translateY(-1px)}
 .btn:active{transform:translateY(0)}
 .btn-lg{padding:8px 28px}
 .btn-blk{width:100%}
-/* letra oscura sobre el rojo: 4.8 de contraste; con blanca eran 4.1 */
-.btn-red{background:var(--red);color:#0B0B0C}
-.btn-red:hover{background:#FF4A55}
-.btn-wa{background:var(--wa);color:#fff}
-.btn-wa:hover{background:#0C665B}
+/* rojo = cotizar; todo lo demás va de contorno. Letra blanca sobre el rojo, como en el manual de Shineray
+   (decisión del dueño, 2026-12-28): 4.1 de contraste. Por eso el rojo no se aclara al pasar el cursor. */
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{box-shadow:0 0 0 2px rgba(243,39,53,.38)}
 .btn-ink{background:var(--ink);color:#fff}
 .btn-ink:hover{background:#000}
-.btn-wht{background:#fff;color:var(--ink)}
-.btn-wht:hover{background:#F1EFEC}
+.ico-wa{flex:none}
 .btn-ghost,.btn-line{background:#fff;color:var(--ink);border-color:var(--ink-3)}
 .btn-ghost:hover,.btn-line:hover{border-color:var(--ink)}
 .btn-ghost-w{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.4);backdrop-filter:blur(6px)}
@@ -140,36 +139,6 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* en teléfono las mayúsculas espaciadas no caben: menos espaciado */
 @media(max-width:560px){.btn,.btn-lg{padding:8px 16px;font-size:13px;letter-spacing:.08em}.hdr-act .btn{font-size:12px}}
 
-/* ─────── escenario: el vehículo manda, el texto es el pie de foto ─────── */
-/* escenario de la página de modelo: recorta lo que sobresalga del ancho de la
-   pantalla para que no haya desplazamiento horizontal */
-.hero-m{position:relative;border-bottom:1px solid var(--line);
- padding:clamp(30px,5vw,72px) 0 clamp(52px,7vw,104px);
- overflow-x:hidden;overflow-x:clip;
- background:linear-gradient(180deg,#FFFFFF 0%,var(--bg) 100%)}
-.stage-head{text-align:center;margin-bottom:clamp(8px,2vw,20px)}
-.stage{position:relative;display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
-.stage::before{content:"";position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);
- width:min(96%,1180px);height:min(72%,520px);z-index:0;pointer-events:none;
- background:radial-gradient(ellipse at center, rgba(23,22,26,.10), rgba(23,22,26,0) 70%)}
-/* la palabra gigante vive detrás: tono suave, no compite con el vehículo */
-/* Tinta plana, sin degradado. Antes el color salía de un background-clip:text,
-   que solo pinta dentro de la caja del elemento: con line-height .74 las letras
-   sobresalían por arriba y se veían rebanadas. Con color sólido eso no puede pasar. */
-.stage-word{position:absolute;left:50%;top:clamp(-6px,1vw,12px);transform:translateX(-50%);
- font-size:clamp(120px,27vw,420px);font-weight:800;letter-spacing:-.07em;line-height:.74;
- color:rgba(23,22,26,.075);
- white-space:nowrap;z-index:0;pointer-events:none;user-select:none}
-.stage-veh{position:relative;z-index:1;width:min(100%,1180px);margin-top:clamp(16px,4.4vw,72px);
- filter:drop-shadow(0 30px 40px rgba(23,22,26,.16))}
-.stage-veh img{width:100%}
-.stage-foot{text-align:center;max-width:800px;margin:clamp(26px,3.6vw,48px) auto 0;
- display:flex;flex-direction:column;align-items:center;gap:var(--s4)}
-/* titular de verdad: el h1 manda la página */
-.stage-foot h1{font-size:clamp(30px,4.2vw,54px);font-weight:800;letter-spacing:-.04em;
- line-height:1.04;max-width:20ch}
-.stage-meta{font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums;
- letter-spacing:.01em}
 .lede-center{text-align:center;margin:0 auto}
 .cta-center{justify-content:center}
 
@@ -177,7 +146,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 /* microetiqueta */
 /* Dos tonos: lo que va antes del «·» en rojo, el resto en gris.
    La marca o la afirmación pesan; el lugar o la categoría acompañan. */
-.eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red-t);
  display:inline-flex;align-items:baseline;gap:.55em;flex-wrap:wrap;justify-content:center}
 .eyebrow span{color:var(--ink-2)}
 .sec-dark .eyebrow span,.sec-red .eyebrow span{color:rgba(255,255,255,.62)}
@@ -205,13 +174,6 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .sec-stat .kpi span{color:#8E8B95}
 .sec-stat .kpi em{color:#B4B1BA}
 
-/* precio */
-.price{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;justify-content:center}
-.price-k{font-size:14px;color:var(--ink-2);letter-spacing:.02em}
-.price-v{font-size:clamp(34px,4.6vw,50px);font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1}
-.price-c{font-size:14px;color:var(--ink-2);font-weight:600}
-.price-note{font-size:12.5px;color:var(--ink-3);max-width:58ch;line-height:1.5;margin:0 auto}
-
 /* 360 */
 .spin{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .spin.is-drag{cursor:grabbing}
@@ -236,12 +198,6 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  transition:left .08s linear}
 @media(prefers-reduced-motion:reduce){.spin-rule i{transition:none}}
 .spin.is-ready .spin-img{visibility:hidden}
-.spin-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
- background:rgba(23,22,26,.88);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:var(--r-btn);
- padding:10px 20px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
- box-shadow:var(--sh-3);transition:opacity .3s,transform .3s var(--ease)}
-.spin-hint:hover{transform:translateX(-50%) translateY(-2px)}
-.spin.is-on .spin-hint{opacity:0;pointer-events:none}
 
 /* ───────────────────────── secciones ───────────────────────── */
 .sec{padding:clamp(60px,8.5vw,120px) 0;border-bottom:1px solid var(--line)}
@@ -251,9 +207,11 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  background-image:radial-gradient(ellipse at 20% -10%, rgba(243,39,53,.14), transparent 55%)}
 .sec-dark .lede,.sec-dark .fine{color:#A5A2AC}
 .sec-dark h2,.sec-dark h3{color:#fff}
-.sec-red{background:var(--red);color:#fff;border-bottom:0;
- background-image:radial-gradient(ellipse at 80% 0%, rgba(255,255,255,.16), transparent 55%)}
+/* el rojo se queda para las acciones: la banda final es oscura con un brillo rojo */
+.sec-red{background:#1D1D1B;color:#F3F0EB;border-bottom:0;
+ background-image:radial-gradient(ellipse at 50% 0%,rgba(243,39,53,.26),transparent 62%)}
 .sec-red h2{color:#fff}
+.sec-dark,.sec-red,.ftr{--red-t:#F32735}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s5);flex-wrap:wrap;
  margin-bottom:clamp(28px,4vw,52px)}
 .sec-head h2{margin-bottom:0}
@@ -279,6 +237,8 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
  border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(26px,3.4vw,40px);
  background:var(--paper);box-shadow:var(--sh-2)}
 .flota-h{font-size:clamp(21px,2.3vw,27px);margin-bottom:var(--s2)}
+/* mismo ancho que el contenido; en teléfono la tarjeta tocaba los bordes de la pantalla */
+.wrap.flota-cta{width:calc(100% - 2 * var(--wrap-x));max-width:calc(var(--max) - 2 * var(--wrap-x))}
 @media(max-width:860px){.flota-cta{flex-direction:column;align-items:flex-start}.flota-cta .btn{width:100%}}
 
 /* spotlights: un diferenciador a la vez, imagen y texto alternados */
@@ -289,7 +249,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .spotlight:first-child{padding-top:0}
 .spotlight-img{border-radius:var(--r-lg);overflow:hidden;background:var(--bg);box-shadow:var(--sh-3)}
 .spotlight-img img{width:100%;display:block}
-.spotlight-n{display:block;font-size:12px;font-weight:800;color:var(--red);letter-spacing:.2em;
+.spotlight-n{display:block;font-size:12px;font-weight:800;color:var(--red-t);letter-spacing:.2em;
  margin-bottom:var(--s3);font-variant-numeric:tabular-nums}
 .spotlight h3{font-size:clamp(25px,3vw,38px);margin-bottom:var(--s4);letter-spacing:-.035em;line-height:1.08}
 .spotlight p{color:var(--ink-2);font-size:17px;line-height:1.62;max-width:46ch}
@@ -315,7 +275,7 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:clamp(24px,3vw,44px)}
 .spec{width:100%;border-collapse:collapse;font-size:15px}
 .spec caption{text-align:left;font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
- color:var(--red);padding-bottom:var(--s3)}
+ color:var(--red-t);padding-bottom:var(--s3)}
 .spec th,.spec td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
 .spec th{font-weight:400;color:var(--ink-2);width:52%;padding-right:var(--s3)}
 .spec td{font-weight:600;font-variant-numeric:tabular-nums}
@@ -346,12 +306,24 @@ h3{font-size:20px;letter-spacing:-.02em;line-height:1.2}
 .calc-warn{font-size:14px;color:var(--ink-2)}
 
 /* garantía */
-.gar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--s3);margin:var(--s5) 0}
+.gar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin:var(--s5) 0}
+@media(max-width:680px){.gar-grid{grid-template-columns:1fr 1fr}.gar-grid .gar{padding:var(--s4)}.gar-grid .gar b{font-size:17px}}
 .gar{border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:var(--s5);
  background:rgba(255,255,255,.03)}
 .gar b{display:block;font-size:21px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .gar span{font-size:13px;color:#A5A2AC;line-height:1.45;display:block;margin-top:var(--s1)}
-.fine{font-size:13px;color:var(--ink-3);line-height:1.6;max-width:80ch}
+.spot-lede{margin-bottom:var(--s6)}
+h1 + .lede{margin-top:var(--s4)}
+.lede + .cta-row{margin-top:var(--s5)}
+#h-ficha + .lede{margin-bottom:var(--s5)}
+.testi-grid .lede{margin-bottom:var(--s5)}
+.cmp-share + .fine,.cabe-caja + .fine{margin-top:var(--s4)}
+.gar-no{margin:var(--s6) 0 var(--s5)}
+.gar-no h3{font-size:20px;letter-spacing:-.02em;margin-bottom:var(--s3)}
+.gar-no ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 var(--s6)}
+.gar-no li{padding:var(--s3) 0;border-top:1px solid rgba(255,255,255,.14);color:#A5A2AC;font-size:15px;line-height:1.5}
+.gar-no b{color:#fff}
+.fine{font-size:13px;color:var(--ink-2);line-height:1.6;max-width:80ch}
 .nota{border-left:3px solid var(--red);background:var(--red-soft);padding:var(--s4) var(--s5);
  font-size:14.5px;margin:var(--s4) 0;border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.55}
 
@@ -385,10 +357,10 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .mcard em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;
  margin-top:var(--s2);letter-spacing:-.02em}
 .mcard-go{margin-top:var(--s2);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
- color:var(--red)!important;text-decoration:none}
+ color:var(--red-t)!important;text-decoration:none}
 .mega-links{display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--line);padding-left:var(--s6)}
 .mega-links a{color:var(--ink);font-size:14.5px;padding:9px 0;transition:color .2s,padding-left .2s var(--ease)}
-.mega-links a:hover{color:var(--red);text-decoration:none;padding-left:var(--s1)}
+.mega-links a:hover{color:var(--red-t);text-decoration:none;padding-left:var(--s1)}
 
 /* testimonio */
 .sec-testi{background:var(--paper)}
@@ -408,13 +380,14 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 
 /* galería */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--s3)}
+@media(max-width:640px){.gal{grid-template-columns:1fr 1fr;gap:var(--s2)}}
 .gal img{width:100%;border-radius:var(--r-md);transition:transform .5s var(--ease)}
 .gal img:hover{transform:scale(1.02)}
 
 /* sucursal */
 .suc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(24px,3vw,40px);
  margin-top:var(--s6)}
-.suc-blk h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+.suc-blk h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red-t);
  margin-bottom:var(--s3)}
 .suc-line{display:flex;flex-direction:column;gap:2px;padding:var(--s3) 0;border-bottom:1px solid var(--line);
  font-weight:600}
@@ -422,6 +395,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .suc-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s5);
  margin:var(--s5) 0 var(--s6)}
 .suc-card > div{display:flex;flex-direction:column;gap:var(--s1);font-weight:600}
+.sec-dark .suc-card a{color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
 .suc-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8E8B95;font-weight:800}
 
 /* formulario */
@@ -435,7 +409,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .form input:focus,.form select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(23,22,26,.06)}
 
 /* dato pendiente */
-.pend{display:inline-block;font:800 11px/1.4 Shineray,system-ui;letter-spacing:.1em;color:var(--red);
+.pend{display:inline-block;font:800 11px/1.4 Shineray,system-ui;letter-spacing:.1em;color:var(--red-t);
  border:1px dashed var(--red);border-radius:var(--r-xs);padding:3px 8px;background:var(--red-soft);
  vertical-align:middle}
 .sec-dark .pend,.ftr .pend{background:rgba(243,39,53,.14);color:#FF8A93;border-color:#FF8A93}
@@ -443,14 +417,17 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* preguntas frecuentes */
 .faqs{border-top:1px solid var(--line);margin-top:var(--s4)}
 .faq{border-bottom:1px solid var(--line)}
-.faq summary{cursor:pointer;padding:var(--s5) 40px var(--s5) 0;font-weight:600;font-size:17px;
+.faq summary{cursor:pointer;padding:var(--s5) 40px var(--s5) 0;font-weight:600;font-size:17px;line-height:1.4;
+ display:flex;justify-content:space-between;align-items:baseline;gap:4px var(--s5);
  position:relative;list-style:none;transition:color .2s}
+.faq-r{flex:none;font-size:15px;font-weight:400;color:var(--ink-2);text-align:right}
+@media(max-width:680px){.faq summary{flex-direction:column;padding:var(--s4) 40px var(--s4) 0}.faq-r{text-align:left}}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;
  border-right:2px solid var(--red);border-bottom:2px solid var(--red);
  transform:translateY(-70%) rotate(45deg);transition:transform .22s var(--ease)}
 .faq[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
-.faq summary:hover{color:var(--red)}
+.faq summary:hover{color:var(--red-t)}
 .faq p{padding:0 0 var(--s5);color:var(--ink-2);max-width:74ch;line-height:1.62}
 
 /* comparador */
@@ -529,7 +506,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
  background-image:radial-gradient(ellipse at 90% 0%, rgba(243,39,53,.10), transparent 55%)}
 .ftr-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:var(--s6);
  padding-top:clamp(44px,5vw,68px);padding-bottom:var(--s6)}
-.ftr h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:var(--s3)}
+.ftr h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:var(--s3)}
 .ftr a{display:block;color:#A5A2AC;padding:4px 0;transition:color .2s}
 .ftr a:hover{color:#fff}
 .ftr img{width:200px}
@@ -540,13 +517,6 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .ftr-ibs a{display:inline;color:#fff;text-decoration:underline}
 .ftr-bot{display:flex;flex-direction:column;gap:var(--s3);border-top:1px solid rgba(255,255,255,.12);
  padding-top:var(--s5);padding-bottom:var(--s6);font-size:12px;color:#7C7986;line-height:1.65}
-
-/* botón flotante de WhatsApp */
-.fab{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:var(--s2);
- height:54px;padding:0 22px;background:var(--wa);color:#fff;border-radius:var(--r-btn);
- font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 8px 26px rgba(18,140,126,.36);
- transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
-.fab:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 12px 32px rgba(18,140,126,.44)}
 
 /* ───────────────────────── adaptable ───────────────────────── */
 /* panel de vehículos: por debajo de 1080 px las cinco tarjetas no caben a lo ancho */
@@ -570,8 +540,6 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 @media(max-width:860px){
  body{font-size:16.5px}
  .cols2,.calc-box,.testi-grid{grid-template-columns:1fr;gap:var(--s5)}
- .stage-veh{margin-top:clamp(8px,9vw,40px)}
- .stage-foot h1{font-size:clamp(26px,5.6vw,34px)}
  .kpis-full{gap:var(--s5) var(--s4)}
  .kpis-full .kpi{flex:1 1 44%}
  .kpis-full .kpi b{font-size:30px}
@@ -585,8 +553,6 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
  .ftr-grid{grid-template-columns:1fr}
  .kpis{gap:var(--s5)}
  .cta-row .btn{flex:1 1 100%}
- .fab span{display:none}
- .fab{padding:0 17px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -674,7 +640,6 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
    En pantallas táctiles o angostas, los enlaces de lista (pie, mapa, marca) crecen
    hacia adentro con relleno; en escritorio con ratón conservan su ritmo apretado. */
 .cmp-chip{min-height:44px}
-.spin-hint{min-height:44px}
 @media(max-width:860px),(pointer:coarse){
  .ftr a{padding:11px 0}
  .ftr-ibs a{padding:4px 0}   /* van dentro de una frase: crecerlos la partiría */
@@ -696,7 +661,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .cabe-in input{border:0;outline:0;background:none;font:inherit;font-size:17px;font-weight:700;width:100%;
  color:var(--ink);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .cabe-in input::-webkit-outer-spin-button,.cabe-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.cabe-in em{font-style:normal;color:var(--ink-3);font-size:14px}
+.cabe-in em{font-style:normal;color:var(--ink-2);font-size:14px}
 .cabe-t{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px;font-variant-numeric:tabular-nums}
 .cabe-t th,.cabe-t td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);text-align:left}
 .cabe-t thead th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:800}
@@ -707,39 +672,53 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .cabe-v{font-weight:700;min-width:170px}
 .cabe-v.ok{color:#1B7F4B}
 .cabe-v.justo{color:#A15C00}
-.cabe-v.no{color:var(--red)}
+.cabe-v.no{color:var(--red-t)}
+@media(max-width:680px){
+ .cabe-form label{flex:1 1 0;min-width:0}.cabe-in{width:auto}.cabe-form{gap:var(--s3)}
+ .cabe-t,.cabe-t tbody{display:block;min-width:0}
+ .cabe-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .cabe-t tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px var(--s3);padding:var(--s3) var(--s4) var(--s4);border-bottom:1px solid var(--line)}
+ .cabe-t tbody tr:last-child{border-bottom:0}
+ .cabe-t tbody :is(th,td){padding:0;border:0}
+ .cabe-t tbody th,.cabe-v{grid-column:1/-1}
+ .cabe-t tbody th a{font-size:17px}
+ .cabe-t td[data-l]{order:2}
+ .cabe-t td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--ink-2)}
+ .cabe-v{order:1;font-size:16px}
+}
 
-/* ═════════════ portada oscura (body.dk) ═════════════
+/* ═════════════ oscuro: la portada entera (body.dk) o una pieza (.osc) ═════════════
    La portada va en negro cálido, como un configurador (referencia: reotrucks.com).
    Se reasignan las variables del sistema y se corrigen solo los componentes que
-   llevan un blanco fijo. El resto del sitio no cambia. */
-.dk{--ink:#F3F0EB;--ink-80:#D9D5CF;--ink-2:#A9A5AE;--ink-3:#8A8690;
+   llevan un blanco fijo. En las páginas de modelo solo son oscuros el encabezado, la
+   barra de modelo y el escenario (.osc); de ahí para abajo la página es clara. */
+.dk,.osc{--ink:#F3F0EB;--red-t:#F32735;--ink-80:#D9D5CF;--ink-2:#A9A5AE;--ink-3:#8A8690;
  --line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.07);
- --paper:#141317;--bg:#0C0B0E;--bg-2:#141317;
+ --paper:#1D1D1B;--bg:#141413;--bg-2:#1D1D1B;   /* #1D1D1B: el negro oficial de Shineray */
  --sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.35);
  --sh-3:0 1px 2px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.45);--sh-4:0 2px 4px rgba(0,0,0,.4),0 28px 60px rgba(0,0,0,.5);
- background:var(--bg);color:var(--ink);color-scheme:dark}
-.dk .hdr-shell{background:transparent;border-color:transparent;box-shadow:none;
+ color:var(--ink);color-scheme:dark}
+.dk{background:var(--bg)}
+:is(.dk .hdr,.hdr.osc) .hdr-shell{background:transparent;border-color:transparent;box-shadow:none;
  -webkit-backdrop-filter:none;backdrop-filter:none;transition:background .3s,border-color .3s,box-shadow .3s}
 /* portada: al dejar atrás el escenario la barra se vuelve negra sólida de lado a lado, como
-   la de REO (fondo #0B0B0C y sombra, en .2 s); el marco redondeado sigue transparente */
-.dk .hdr{transition:transform .34s var(--ease),background-color .2s,box-shadow .2s}
-.dk .hdr.is-solid{background:#0B0B0C;box-shadow:0 1px 0 rgba(244,241,234,.06),0 8px 24px rgba(0,0,0,.45)}
-.dk .mega{background:rgba(20,19,23,.97)}
+   la de REO (con sombra, en .2 s); el marco redondeado sigue transparente */
+:is(.dk .hdr,.hdr.osc){transition:transform .34s var(--ease),background-color .2s,box-shadow .2s}
+:is(.dk .hdr,.hdr.osc).is-solid{background:#141413;box-shadow:0 1px 0 rgba(244,241,234,.06),0 8px 24px rgba(0,0,0,.45)}
+:is(.dk,.osc) .mega{background:rgba(29,29,27,.97)}
 .dk .btn-ink{background:#F3F0EB;color:#0C0B0E}
 .dk .btn-ink:hover{background:#fff}
-.dk .btn-line,.dk .btn-ghost{background:transparent;color:#F4F1EA;border-color:rgba(244,241,234,.42)}
-.dk .btn-line:hover,.dk .btn-ghost:hover{border-color:#F4F1EA;background:rgba(244,241,234,.06)}
-.dk .btn-wht{color:#0C0B0E}
+:is(.dk,.osc) :is(.btn-line,.btn-ghost){background:transparent;color:#F4F1EA;border-color:rgba(244,241,234,.42)}
+:is(.dk,.osc) :is(.btn-line,.btn-ghost):hover{border-color:#F4F1EA;background:rgba(244,241,234,.06)}
+:is(.dk,.osc) .mcard:hover{background:rgba(255,255,255,.07)}
+.modelbar.osc{background:rgba(20,20,19,.94)}
 .dk .skip:focus{background:#0C0B0E}
-.dk .sec-dark{background:#141317}
-/* el rojo se queda para las acciones: la banda final es oscura con un brillo rojo */
-.dk .sec-red{background:#141317;border-top:1px solid var(--line);
- background-image:radial-gradient(ellipse at 50% 0%,rgba(243,39,53,.26),transparent 62%)}
-.dk .ftr{background:#08070A}
+.dk .sec-dark{background:#1D1D1B}
+.dk .sec-red{border-top:1px solid var(--line)}
+.dk .ftr{background:#0F0F0E}
 .dk .vid-frame{background:#000}
-.dk .spin-v[aria-pressed="true"]{background:#F3F0EB;border-color:#F3F0EB;color:#0C0B0E}
-.dk .cmp tbody tr:nth-child(odd) td,.dk .cmp tbody tr:nth-child(odd) th{background:#111014}
+:is(.dk,.osc) .spin-v[aria-pressed="true"]{background:#F3F0EB;border-color:#F3F0EB;color:#0C0B0E}
+.dk .cmp tbody tr:nth-child(odd) td,.dk .cmp tbody tr:nth-child(odd) th{background:#191918}
 .dk .cabe-in:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.08)}
 .dk .cabe-v.ok{color:#5FD38D}
 .dk .cabe-v.justo{color:#F0B95A}
@@ -749,15 +728,16 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* ═════════════ portada: escenario 360 ═════════════ */
 /* La portada sube por debajo del encabezado transparente (--hdr-h lo mide el JS) y
    lleva de fondo una bodega real, como el desierto de REO (escena.py la prepara). */
-.hx{position:relative;overflow:hidden;isolation:isolate;background:#0C0B0E;
+.hx{position:relative;overflow:hidden;isolation:isolate;background:#141413;
  margin-top:calc(-1 * var(--hdr-h,84px));
  padding:calc(var(--hdr-h,84px) + clamp(8px,1.2vw,14px)) 0 clamp(14px,2vw,22px);border-bottom:1px solid var(--line)}
 /* la foto se mueve arriba o abajo para que su horizonte quede a la altura de la cámara
    de cada vehículo (data-hz); por eso sobra un 14 % arriba y abajo */
+.hx .spin-v{background:rgba(14,13,12,.5)}
 .hx-bgw{position:absolute;left:0;right:0;top:-14%;bottom:-14%;z-index:-2;pointer-events:none;
  transition:transform .7s var(--ease)}
 .hx-bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .6s var(--ease)}
-.hx-bg-d{background-image:url(escena/dia-1920.webp)}
+.hx-bg-d{background-image:url(escena/dia-1920.webp);filter:brightness(1.14)}
 .hx-bg-n{opacity:0}
 .hx.is-noche .hx-bg-n{background-image:url(escena/noche-1920.webp);opacity:1}
 @media(max-width:960px){.hx-bg-d{background-image:url(escena/dia-960.webp)}
@@ -765,8 +745,8 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* franjas oscuras: arriba para el encabezado y la regla, abajo para la barra de precio,
    y al pie se funde con el resto de la página */
 .hx::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(180deg,rgba(8,8,10,.85) 0%,rgba(8,8,10,.66) 20%,rgba(8,8,10,.42) 31%,rgba(8,8,10,.1) 42%,rgba(8,8,10,0) 50%,
-  rgba(8,8,10,0) 64%,rgba(8,8,10,.55) 80%,rgba(10,9,12,.9) 93%,#0C0B0E 100%)}
+ background:linear-gradient(180deg,rgba(14,14,13,.74) 0%,rgba(14,14,13,.54) 20%,rgba(14,14,13,.32) 31%,rgba(14,14,13,.06) 42%,rgba(14,14,13,0) 50%,
+  rgba(14,14,13,0) 66%,rgba(14,14,13,.46) 81%,rgba(17,17,16,.86) 94%,#141413 100%)}
 /* en teléfono la portada es alta y angosta: cubrirla toda acercaría tanto la foto que no
    se vería la bodega. Ahí la foto mide 2.6 anchos de pantalla, se centra en la portada y se
    desvanece arriba y abajo, donde la página ya es oscura. */
@@ -802,7 +782,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .hx-ruler::after{content:"";position:absolute;left:0;right:0;bottom:24px;height:4px;pointer-events:none;
  background:repeating-linear-gradient(90deg,rgba(244,241,234,.28) 0 1px,transparent 1px 8px)}
 .hx-tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:0 2px;
- background:none;border:0;font:inherit;color:#9A9387;cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .25s}
+ background:none;border:0;font:inherit;color:#B0A99D;cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .25s}
 .hx-tab b{font-size:clamp(20px,min(3.44vw,6.4svh),53px);font-weight:400;letter-spacing:.06em;line-height:1;white-space:nowrap}
 .hx-tab span{margin-top:34px;font-size:13px;font-weight:600;line-height:13px;letter-spacing:.08em;color:#F4F1EA;font-variant-numeric:tabular-nums}
 /* en teléfonos de 360 px los cinco precios se tocaban: sin asterisco ni espaciado (la
@@ -828,11 +808,11 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 
 .hx-stage{position:relative;margin-top:clamp(2px,1vw,10px)}
 /* todo el escenario cabe en una pantalla, como el de REO: el ancho del vehículo sale
-   del alto disponible (pantalla menos encabezado, regla, barra y nota ≈ 420 px).
+   del alto disponible (pantalla menos encabezado, regla, barra y notas ≈ 410 px).
    2.2567 = 1600/709, la proporción de las fotos. */
 .hx-stage{container-type:inline-size}
 .hx-veh{position:relative;z-index:1;margin:0 auto;aspect-ratio:1600/709;width:min(100%,1100px);
- --w:min(100cqw,1100px,max(520px,calc((100svh - 392px) * 2.2567)));width:var(--w);
+ --w:min(100cqw,1100px,max(520px,calc((100svh - 386px) * 2.2567)));width:var(--w);
  /* el 22 % de arriba de cada foto es transparente: el vehículo sube bajo la regla */
  margin-top:calc(var(--w) * -.075)}
 .hs{position:absolute;inset:0;opacity:0;transform:scale(.6);pointer-events:none;z-index:0;
@@ -898,18 +878,31 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .hx-arr-t span,.hx-arr-t em{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.2em;line-height:1.25;text-transform:uppercase;color:#E2DBCF;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.hx-arr-t{display:none}.hx-arr,.hx-next{padding:0;gap:0;top:42%}.hx-arr svg{width:44px;height:44px;padding:11px}}
 
-/* va debajo del canto de la plataforma (--tt-g, hasta 18 px) y encima de su sombra */
+/* páginas de modelo; en la portada el vehículo gira solo y no hace falta la pista.
+   Va debajo del canto de la plataforma (--tt-g, hasta 18 px) y encima de su sombra */
 .hx-drag{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:9px;margin-top:calc(clamp(6px,1.3vw,18px) + clamp(10px,1.4vw,16px));
  font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F4F1EA}
-/* si un modelo no tiene 360°, la pista se esconde pero guarda su lugar: si no, la portada se acorta y
-   el fondo brinca al pasar por ese modelo */
-.hx-drag[hidden]{visibility:hidden}
 
 /* barra al pie: tipo y frase | precio | acción, con la tipografía de la de REO: rótulo de
    12 px con espaciado .24em, frase de 15 px, precio de 25–30 px y botón cuadrado de 48 px
    en mayúsculas espaciadas */
 .hx-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(14px,2.2vw,30px);
  margin-top:clamp(10px,1.4vw,16px)}
+/* portada: el vehículo se toma dentro del ancho de la plataforma, del techo a la base (como en
+   REO), no en todo el cuadro de la foto. --k es la escala del vehículo a la vista */
+#hx .hs.is-cur{pointer-events:none}
+#hx .hs.is-cur .spin{pointer-events:none}
+#hx .hs.is-cur .spin::before{content:"";position:absolute;top:16%;bottom:-6%;pointer-events:auto;
+ left:calc((1 - .82 / var(--k,1)) * 50%);right:calc((1 - .82 / var(--k,1)) * 50%)}
+@media(max-width:680px){#hx .hs.is-cur .spin::before{left:0;right:0}}
+/* etiqueta que acompaña al ratón sobre esa zona; la mueve el JS */
+.hx-pista{position:absolute;left:0;top:0;z-index:6;pointer-events:none;display:inline-flex;align-items:center;gap:9px;
+ height:30px;padding:0 12px 0 10px;border-radius:2px;background:rgba(244,241,234,.94);color:#0B0B0C;
+ font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.hx-pista[hidden]{display:none}
+.hx-pista svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* portada: libra el canto de la plataforma (--tt-g, hasta 18 px) y queda encima de su sombra */
+#hx .hx-bar{position:relative;z-index:2;margin-top:calc(clamp(6px,1.3vw,18px) + clamp(16px,1.9vw,24px))}
 .hx-k{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#F4F1EA}
 .hx-desc{text-align:right;max-width:34ch}
 .hx-desc p{font-size:15px;line-height:1.35;color:#F4F1EA}
@@ -920,6 +913,8 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .hx-cta .btn{padding:0 20px 0 24px}
 .hx-cta .btn-red::after{content:"→";margin-left:12px;font-size:16px;letter-spacing:0}
 .hx-fine{margin-top:clamp(8px,1.2vw,12px);text-align:center;font-size:12px;color:#BDB6AA}
+.hx-nota{margin-top:clamp(8px,1.2vw,12px);text-align:center;font-size:14px;color:#F4F1EA}
+.hx-nota + .hx-fine{margin-top:2px}
 @media(max-width:560px){.hx-cta .btn{padding:0 16px}}
 @media(max-width:860px){
  .hx-bar{flex-direction:column;gap:14px}
@@ -929,6 +924,17 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
  .hx-cta .btn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){.hs,.hx-tab,.hx-cur.is-lista{transition:none}}
+
+/* página de modelo: el mismo escenario, con el nombre arriba y los ángulos debajo */
+.hx-m .hs,.hx-m .hx-bgw,.hx-m .hx-tt{transition:none}   /* aquí no se cambia de modelo: nada que animar */
+.hx-m h1{font-size:clamp(30px,3.5vw,50px);color:#F4F1EA}
+.hx-m h1 span{font-weight:400}
+.hx-m .eyebrow{color:#F4F1EA}
+.hx-m .eyebrow span{color:#DDD6C9}
+.hx-m .hx-veh{--w:min(100cqw,1100px,max(520px,calc((100svh - 452px) * 2.2567)))}
+.hx-m .spin-ui{position:relative;z-index:2;margin-top:clamp(8px,1vw,12px)}
+/* los botones salen con el JS: se les guarda el lugar para que la página no brinque */
+.hx-m .spin-ui[hidden]{display:flex;visibility:hidden}
 
 /* ═════════════ la línea: una tarjeta por modelo ═════════════ */
 /* cinco en fila en escritorio; en tableta, dos y dos, y el último ocupa la fila entera
@@ -951,6 +957,16 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .ln-p b{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ln-f{display:flex;justify-content:center;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--ink-2)}
 .ln-f:hover{color:var(--ink)}
+.ln-pista{display:none}
+/* en teléfono las cinco tarjetas medían casi cuatro pantallas de alto: van de lado y se
+   asoma la siguiente */
+@media(max-width:599px){
+ .ln-pista{display:block;text-align:left}
+ .lineup{display:flex;gap:12px;margin:0 calc(-1 * var(--wrap-x));padding:0 var(--wrap-x) 4px;background:none;border:0;border-radius:0;
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:var(--wrap-x);scrollbar-width:none}
+ .lineup::-webkit-scrollbar{display:none}
+ .ln{flex:0 0 min(78vw,320px);scroll-snap-align:start;border:1px solid var(--line);border-radius:var(--r-md)}
+}
 @media(min-width:600px){.lineup{grid-template-columns:1fr 1fr}.ln:last-child:nth-child(odd){grid-column:1/-1}
  .ln:last-child:nth-child(odd) .ln-img{max-width:360px;margin:0 auto}}
 @media(min-width:1100px){.lineup{grid-template-columns:repeat(5,1fr)}.ln:last-child:nth-child(odd){grid-column:auto}
@@ -959,7 +975,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 /* celdas de dato: lo que trae cada unidad, con regla fina entre una y otra */
 .cels{display:grid;grid-template-columns:auto repeat(4,1fr);margin-top:clamp(24px,3vw,40px);
  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cels-k{align-self:center;padding:18px 24px 18px 0;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+.cels-k{align-self:center;padding:18px 24px 18px 0;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--red-t)}
 .cel{display:flex;flex-direction:column;gap:4px;padding:18px clamp(12px,2vw,24px);border-left:1px solid var(--line)}
 .cel span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .cel b{font-size:clamp(16px,1.6vw,19px);letter-spacing:-.02em;line-height:1.3}
@@ -973,8 +989,8 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
 .ruta li::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;
  background:var(--bg);border:1px solid var(--ink-3)}
 .ruta li.is-aqui::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(243,39,53,.2)}
-.ruta em{position:absolute;top:-32px;left:0;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
-.ruta-n{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ruta em{position:absolute;top:-32px;left:0;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red-t)}
+.ruta-n{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ruta b{display:block;margin:6px 0;font-size:20px;letter-spacing:-.02em}
 .ruta p{max-width:28ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
 @media(max-width:860px){.ruta{grid-template-columns:1fr;margin-top:8px;margin-left:5px;border-top:0;border-left:1px solid var(--line)}
