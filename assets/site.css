@@ -546,7 +546,7 @@ html:not(.js) .mega-wrap:hover .mega,html:not(.js) .mega-wrap:focus-within .mega
  .ftr-grid{grid-template-columns:1fr 1fr}
  .brand img{width:146px}
  .brand-city{font-size:12px;padding-left:9px}
- .sec{padding:var(--s7) 0}
+ .sec{padding:var(--s8) 0}.sec.sec-tight{padding:var(--s7) 0}
  .calc-v{font-size:36px}
 }
 @media(max-width:560px){
